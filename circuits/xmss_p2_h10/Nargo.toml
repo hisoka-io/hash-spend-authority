@@ -1,0 +1,7 @@
+[package]
+name = "xmss_p2_h10"
+type = "bin"
+authors = ["hash-spend-authority"]
+
+[dependencies]
+hsa = { path = "../hsa" }

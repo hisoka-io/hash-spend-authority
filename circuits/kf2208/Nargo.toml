@@ -1,0 +1,7 @@
+[package]
+name = "kf2208"
+type = "bin"
+authors = ["hash-spend-authority"]
+
+[dependencies]
+hsa = { path = "../hsa" }

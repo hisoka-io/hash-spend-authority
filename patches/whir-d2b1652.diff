@@ -1,0 +1,377 @@
+diff --git a/src/hash/digest_engine.rs b/src/hash/digest_engine.rs
+index 78c120f..cbdcdb4 100644
+--- a/src/hash/digest_engine.rs
++++ b/src/hash/digest_engine.rs
+@@ -132 +132,3 @@ where
+-            output.fill(Hash(D::digest([]).into()));
++            let mut h = Hash(D::digest([]).into());
++            h.0[*super::DIGEST_BYTES..].fill(0);
++            output.fill(h);
+@@ -137,0 +140 @@ where
++                out.0[*super::DIGEST_BYTES..].fill(0);
+diff --git a/src/hash/mod.rs b/src/hash/mod.rs
+index 53a7e84..cbb056d 100644
+--- a/src/hash/mod.rs
++++ b/src/hash/mod.rs
+@@ -115,0 +116,11 @@ impl fmt::Debug for Hash {
++/// Lab digest policy: `PK_DIGEST_BYTES=n` (8..=32) keeps the first `n` bytes of every
++/// digest-engine output and encodes every `Hash` as `n` bytes. Default 32 (stock format).
++pub static DIGEST_BYTES: LazyLock<usize> = LazyLock::new(|| {
++    let n = std::env::var("PK_DIGEST_BYTES")
++        .ok()
++        .and_then(|v| v.parse::<usize>().ok())
++        .unwrap_or(32);
++    assert!((8..=32).contains(&n), "PK_DIGEST_BYTES must be in 8..=32");
++    n
++});
++
+@@ -118 +129 @@ impl Encoding<[u8]> for Hash {
+-        self.as_bytes()
++        &self.as_bytes()[..*DIGEST_BYTES]
+@@ -124,2 +135,7 @@ impl NargDeserialize for Hash {
+-        let (hash, tail) = Self::read_from_prefix(buf).map_err(|_| VerificationError)?;
+-        *buf = tail;
++        let n = *DIGEST_BYTES;
++        if buf.len() < n {
++            return Err(VerificationError);
++        }
++        let mut hash = Self::default();
++        hash.0[..n].copy_from_slice(&buf[..n]);
++        *buf = &buf[n..];
+diff --git a/src/protocols/basecase.rs b/src/protocols/basecase.rs
+index 4700451..72f3365 100644
+--- a/src/protocols/basecase.rs
++++ b/src/protocols/basecase.rs
+@@ -202 +202,7 @@ impl<F: Field> Config<F> {
+-                prover_state.prover_messages(vector.to_slice());
++                if crate::transcript::lab_forge("base_vec") {
++                    let mut sent = vector.to_slice().to_vec();
++                    sent[0] += F::ONE;
++                    prover_state.prover_messages(&sent);
++                } else {
++                    prover_state.prover_messages(vector.to_slice());
++                }
+diff --git a/src/protocols/irs_commit.rs b/src/protocols/irs_commit.rs
+index 8c5f109..31ef6a7 100644
+--- a/src/protocols/irs_commit.rs
++++ b/src/protocols/irs_commit.rs
+@@ -232 +232 @@ impl<M: Embedding> Config<M> {
+-            deduplicate_in_domain: false,
++            deduplicate_in_domain: std::env::var("PK_DEDUP").is_ok(),
+@@ -416,0 +417 @@ impl<M: Embedding> Config<M> {
++        let matrix = lab_codeword_forge(matrix, self.codeword_length, self.num_messages());
+@@ -548 +549,7 @@ impl<M: Embedding> Config<M> {
+-            prover_state.prover_hint_ark(&submatrix);
++            if lab_elide_enabled(self.num_cols()) {
++                let (mask, kept) = lab_elide_zero_columns(&submatrix, self.num_cols());
++                prover_state.prover_hint_ark(&mask);
++                prover_state.prover_hint_ark(&kept);
++            } else {
++                prover_state.prover_hint_ark(&submatrix);
++            }
+@@ -583 +590,8 @@ impl<M: Embedding> Config<M> {
+-            let submatrix: Vec<M::Source> = verifier_state.prover_hint_ark()?;
++            let submatrix: Vec<M::Source> = if lab_elide_enabled(self.num_cols()) {
++                let mask: u64 = verifier_state.prover_hint_ark()?;
++                let kept: Vec<M::Source> = verifier_state.prover_hint_ark()?;
++                lab_restore_zero_columns(mask, &kept, self.num_cols(), indices.len())
++                    .ok_or(crate::transcript::VerificationError)?
++            } else {
++                verifier_state.prover_hint_ark()?
++            };
+@@ -1006,0 +1021,65 @@ pub(crate) mod tests {
++
++/// Lab lever `PK_ELIDE`: an opened-row block is sent as a column mask plus the columns that are not zero in
++/// every opened row; the verifier re-inserts the zero columns before the Merkle check. A verifier that fills
++/// the zeros accepts exactly the proofs the stock verifier accepts with those zeros sent explicitly.
++fn lab_elide_enabled(num_cols: usize) -> bool {
++    num_cols > 0 && num_cols <= 64 && std::env::var("PK_ELIDE").is_ok()
++}
++
++fn lab_elide_zero_columns<F: Field>(submatrix: &[F], num_cols: usize) -> (u64, Vec<F>) {
++    let mut mask = 0u64;
++    for c in 0..num_cols {
++        if submatrix.chunks_exact(num_cols).all(|row| row[c].is_zero()) {
++            mask |= 1 << c;
++        }
++    }
++    let kept = submatrix
++        .chunks_exact(num_cols)
++        .flat_map(|row| (0..num_cols).filter(move |c| mask >> c & 1 == 0).map(move |c| row[c]))
++        .collect();
++    (mask, kept)
++}
++
++fn lab_restore_zero_columns<F: Field>(mask: u64, kept: &[F], num_cols: usize, rows: usize) -> Option<Vec<F>> {
++    if num_cols < 64 && mask >> num_cols != 0 {
++        return None;
++    }
++    let live = num_cols - mask.count_ones() as usize;
++    if kept.len() != rows.checked_mul(live)? {
++        return None;
++    }
++    let mut out = vec![F::ZERO; rows * num_cols];
++    let mut it = kept.iter();
++    for row in out.chunks_exact_mut(num_cols) {
++        for (c, cell) in row.iter_mut().enumerate() {
++            if mask >> c & 1 == 0 {
++                *cell = *it.next()?;
++            }
++        }
++    }
++    Some(out)
++}
++
++/// Lab forgery knob `PK_CWFORGE=<n>:<from>[:<to>]`: in the n-th (1-based) IRS commitment of the process, add one to
++/// column 0 of every codeword position in [from, to) (default to = from + 1) before the Merkle commitment. The
++/// opened rows then agree with the commitment but not with the committed message, so only a spot check that reads
++/// one of those positions can reject. `PK_CWLOG=1` prints each commitment's ordinal and shape.
++fn lab_codeword_forge<F: Field>(matrix: Buffer<F>, rows: usize, cols: usize) -> Buffer<F> {
++    static COMMITS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++    let ordinal = COMMITS.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
++    if std::env::var("PK_CWLOG").is_ok() {
++        eprintln!("CWCOMMIT {ordinal} rows {rows} cols {cols}");
++    }
++    let Ok(spec) = std::env::var("PK_CWFORGE") else { return matrix };
++    let parts: Vec<usize> = spec.split(':').filter_map(|v| v.parse().ok()).collect();
++    if parts.len() < 2 || parts[0] != ordinal || cols == 0 {
++        return matrix;
++    }
++    let (from, to) = (parts[1], parts.get(2).copied().unwrap_or(parts[1] + 1).min(rows));
++    let mut data = matrix.into_vec();
++    for r in from..to {
++        data[r * cols] += F::ONE;
++    }
++    eprintln!("CWFORGE commitment {ordinal} positions {from}..{to} of {rows}");
++    Buffer::from(data)
++}
+diff --git a/src/protocols/mask_proximity.rs b/src/protocols/mask_proximity.rs
+index 8e627e1..9d25fd0 100644
+--- a/src/protocols/mask_proximity.rs
++++ b/src/protocols/mask_proximity.rs
+@@ -237,0 +238,2 @@ impl<F: Field> Config<F> {
++                let claimed_value = if crate::transcript::lab_forge("mp_claim") { claimed_value + F::ONE } else { claimed_value };
++                let fresh_claim = if crate::transcript::lab_forge("mp_fresh") { fresh_claim + F::ONE } else { fresh_claim };
+@@ -262 +264,2 @@ impl<F: Field> Config<F> {
+-            let combined_msg = scalar_mul_add_new(fresh_msg, gamma, orig_msg);
++            let mut combined_msg = scalar_mul_add_new(fresh_msg, gamma, orig_msg);
++            if crate::transcript::lab_forge("mp_comb") { combined_msg[0] += F::ONE; }
+diff --git a/src/protocols/params/derive.rs b/src/protocols/params/derive.rs
+index 5abbf6a..94794a6 100644
+--- a/src/protocols/params/derive.rs
++++ b/src/protocols/params/derive.rs
+@@ -30 +30 @@ impl<M: Embedding + Default> ProtocolConfig<M> {
+-                c_zk_log_inv_rate: LogInvRate::new(4),
++                c_zk_log_inv_rate: LogInvRate::new(std::env::var("PK_CZK_RATE").ok().and_then(|v| v.parse().ok()).unwrap_or(4)),
+diff --git a/src/protocols/params/joint.rs b/src/protocols/params/joint.rs
+index 20093e6..2522bb0 100644
+--- a/src/protocols/params/joint.rs
++++ b/src/protocols/params/joint.rs
+@@ -17,0 +18,5 @@ impl<M: Embedding + Default> ProtocolConfig<M> {
++    /// Lab export: the configuration the pair opening actually runs (first round re-derived with the selector fold).
++    pub fn pair_config_export(&self) -> VerificationResult<Self> {
++        self.pair_config()
++    }
++
+diff --git a/src/protocols/proof_of_work.rs b/src/protocols/proof_of_work.rs
+index ccdc3a6..82da17a 100644
+--- a/src/protocols/proof_of_work.rs
++++ b/src/protocols/proof_of_work.rs
+@@ -204,0 +205 @@ impl Config {
++        let nonce = if crate::transcript::lab_forge("pow_nonce") { nonce.wrapping_add(1) } else { nonce };
+diff --git a/src/protocols/sumcheck.rs b/src/protocols/sumcheck.rs
+index f095879..bfdb162 100644
+--- a/src/protocols/sumcheck.rs
++++ b/src/protocols/sumcheck.rs
+@@ -240 +240,2 @@ impl<F: Field> Config<F> {
+-            prover_state.prover_message(&univariate[0]);
++            let sent_c0 = if crate::transcript::lab_forge("sc_c0") { univariate[0] + F::ONE } else { univariate[0] };
++            prover_state.prover_message(&sent_c0);
+diff --git a/src/protocols/whir/prover.rs b/src/protocols/whir/prover.rs
+index 814ab19..576141c 100644
+--- a/src/protocols/whir/prover.rs
++++ b/src/protocols/whir/prover.rs
+@@ -288 +288,2 @@ impl<M: Embedding> Config<M> {
+-            prover_state.prover_message(coeff);
++            let sent = if crate::transcript::lab_forge("whir_final") { *coeff + <M::Target as Field>::ONE } else { *coeff };
++            prover_state.prover_message(&sent);
+diff --git a/src/protocols/zook/joint.rs b/src/protocols/zook/joint.rs
+index 9c8c2bc..49dc148 100644
+--- a/src/protocols/zook/joint.rs
++++ b/src/protocols/zook/joint.rs
+@@ -50 +50,3 @@ impl<M: Embedding + Default> ProtocolConfig<M> {
+-        Hash(*digest.finalize().as_bytes())
++        let mut h = Hash(*digest.finalize().as_bytes());
++        h.0[*crate::hash::DIGEST_BYTES..].fill(0);
++        h
+@@ -89,3 +91,11 @@ impl<M: Embedding + Default> ProtocolConfig<M> {
+-        ps.prover_message(&self.pair_binding());
+-        ps.prover_message(&U64(values.len() as u64));
+-        ps.prover_messages(values);
++        let mut binding = self.pair_binding();
++        if crate::transcript::lab_forge("pair_bind") {
++            binding.0[0] ^= 1;
++        }
++        ps.prover_message(&binding);
++        let count = values.len() as u64 + u64::from(crate::transcript::lab_forge("pair_count"));
++        ps.prover_message(&U64(count));
++        for value in values {
++            let sent = if crate::transcript::lab_forge("pair_val") { *value + <M::Target as ark_ff::Field>::ONE } else { *value };
++            ps.prover_message(&sent);
++        }
+diff --git a/src/protocols/zook/prover.rs b/src/protocols/zook/prover.rs
+index 7995f05..192ab85 100644
+--- a/src/protocols/zook/prover.rs
++++ b/src/protocols/zook/prover.rs
+@@ -639 +639,2 @@ impl<'a, F: Field + Default + Zeroize> RoundMaskOracle<'a, F> {
+-        ps.prover_message(&delta);
++        let sent_delta = if crate::transcript::lab_forge("zook_delta") { delta + <M::Target as Field>::ONE } else { delta };
++        ps.prover_message(&sent_delta);
+diff --git a/src/protocols/zook/verifier.rs b/src/protocols/zook/verifier.rs
+index 7973e55..b699bf2 100644
+--- a/src/protocols/zook/verifier.rs
++++ b/src/protocols/zook/verifier.rs
+@@ -105,0 +106,7 @@ impl<M: Embedding + Default> ProtocolConfig<M> {
++        if std::env::var("PK_PAIRCFG").is_ok() {
++            eprintln!("PAIRCFG {:?}", self);
++            for k in 1..=20u32 {
++                let g: M::Source = crate::algebra::ntt::generator(1usize << k);
++                eprintln!("GEN {} {:?}", 1usize << k, g);
++            }
++        }
+diff --git a/src/transcript/mod.rs b/src/transcript/mod.rs
+index 310c17a..e138c28 100644
+--- a/src/transcript/mod.rs
++++ b/src/transcript/mod.rs
+@@ -25,0 +26,50 @@ pub use self::mock_sponge::MockSponge;
++/// Lab proof-size accounting: bytes per (stream, type) written by the prover, dumped to
++/// `PK_SIZESTAT` when a proof is finalized.
++pub static SIZE_STATS: std::sync::LazyLock<
++    std::sync::Mutex<std::collections::BTreeMap<String, (usize, usize)>>,
++> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::BTreeMap::new()));
++
++#[track_caller]
++fn size_stat(stream: &str, ty: &str, bytes: usize) {
++    if std::env::var("PK_SIZESTAT").is_err() {
++        return;
++    }
++    if let Ok(path) = std::env::var("PK_SIZESEQ") {
++        use std::io::Write;
++        let loc = std::panic::Location::caller();
++        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
++            let _ = writeln!(f, "{stream}\t{}:{}\t{ty}\t{bytes}", loc.file(), loc.line());
++        }
++    }
++    let mut m = SIZE_STATS.lock().unwrap();
++    let e = m.entry(format!("{stream}\t{ty}")).or_insert((0, 0));
++    e.0 += 1;
++    e.1 += bytes;
++}
++
++
++#[track_caller]
++fn vseq(kind: &str, ty: &str, extra: &str) {
++    if std::env::var("PK_VSEQ").is_ok() {
++        let loc = std::panic::Location::caller();
++        let f = loc.file().rsplit("src/").next().unwrap_or(loc.file());
++        eprintln!("VSEQ {kind} {f}:{} {ty} {extra}", loc.line());
++    }
++}
++
++/// Lab forgery knob: `PK_FORGE=<site>:<n>` makes the n-th (1-based) prover message at `site` off by one, while
++/// the prover's internal state stays honest. Used to build proofs that violate exactly one verifier check.
++pub fn lab_forge(site: &str) -> bool {
++    static COUNTS: std::sync::LazyLock<std::sync::Mutex<std::collections::BTreeMap<String, usize>>> =
++        std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::BTreeMap::new()));
++    let Ok(spec) = std::env::var("PK_FORGE") else { return false };
++    let Some((want, n)) = spec.split_once(':') else { return false };
++    if want != site {
++        return false;
++    }
++    let mut m = COUNTS.lock().unwrap();
++    let c = m.entry(site.to_string()).or_insert(0);
++    *c += 1;
++    n.parse::<usize>().ok() == Some(*c)
++}
++
+@@ -101,0 +152 @@ pub trait VerifierMessage {
++    #[track_caller]
+@@ -193 +244 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -199,0 +251 @@ where
++        let before = self.inner.narg_string().len();
+@@ -200,0 +253 @@ where
++        size_stat("narg", std::any::type_name::<T>(), self.inner.narg_string().len() - before);
+@@ -203 +256 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -213 +266 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -219,0 +273 @@ where
++        let before = self.hints.len();
+@@ -220,0 +275 @@ where
++        size_stat("hint", std::any::type_name::<T>(), self.hints.len() - before);
+@@ -223 +278 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -229,0 +285 @@ where
++        let before = self.hints.len();
+@@ -232,0 +289 @@ where
++        size_stat("hint_ark", std::any::type_name::<T>(), self.hints.len() - before);
+@@ -235,0 +293,10 @@ where
++        if let Ok(path) = std::env::var("PK_SIZESTAT") {
++            use std::io::Write;
++            let m = SIZE_STATS.lock().unwrap();
++            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
++                let _ = writeln!(f, "# proof narg={} hints={}", self.inner.narg_string().len(), self.hints.len());
++                for (k, (c, b)) in m.iter() {
++                    let _ = writeln!(f, "{k}\t{c}\t{b}");
++                }
++            }
++        }
+@@ -258 +325 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -283 +350,8 @@ where
+-            hints: &proof.hints,
++            hints: match std::env::var("PK_TAMPER_HINT").ok().and_then(|v| v.parse::<usize>().ok()) {
++                Some(k) if k < proof.hints.len() => {
++                    let mut t = proof.hints.clone();
++                    t[k] ^= 1;
++                    Box::leak(t.into_boxed_slice())
++                }
++                _ => &proof.hints,
++            },
+@@ -302 +376 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -308,0 +383 @@ where
++        vseq("narg", std::any::type_name::<T>(), "");
+@@ -312 +387 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -320 +395 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -327 +402,4 @@ where
+-        T::deserialize_from_narg(&mut self.hints)
++        let before = self.hints.len();
++        let r = T::deserialize_from_narg(&mut self.hints);
++        vseq("hint", std::any::type_name::<T>(), &format!("{}", before - self.hints.len()));
++        r
+@@ -330 +408 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -337 +415,4 @@ where
+-        T::deserialize_compressed(&mut self.hints).map_err(|_| VerificationError)
++        let before = self.hints.len();
++        let r = T::deserialize_compressed(&mut self.hints).map_err(|_| VerificationError);
++        vseq("hint_ark", std::any::type_name::<T>(), &format!("{}", before - self.hints.len()));
++        r
+@@ -369 +450 @@ where
+-    #[cfg_attr(test, track_caller)]
++    #[track_caller]
+@@ -375,0 +457 @@ where
++        vseq("chal", std::any::type_name::<T>(), "");

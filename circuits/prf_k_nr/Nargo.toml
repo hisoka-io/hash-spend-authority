@@ -1,0 +1,7 @@
+[package]
+name = "prf_k_nr"
+type = "bin"
+authors = ["hash-spend-authority"]
+
+[dependencies]
+hsa = { path = "../hsa" }

@@ -1,0 +1,390 @@
+╮ provekit_cli::cmd::prove::run start: 39.3 kB current, 30.0 allocations
+├─╮ provekit_common::file::io::read path="<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.pkp" start: 40.3 kB current, 43.0 allocations
+│ ├─╮ provekit_common::file::io::bin::read_bin path="<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.pkp" format=[80, 114, 118, 75, 105, 116, 80, 114] major=4 minor=0 size=3548749 start: 41.4 kB current, 61.0 allocations
+│ ├─╯ 1.31 s duration, 533 MB peak memory, 533 MB local, 399 MB current, 2.46M allocations
+├─╯ read: 1.31 s duration, 533 MB peak memory, 533 MB local, 399 MB current, 2.46M allocations
+│ 1.31  s INFO Read Noir proof scheme constraints=282692 witnesses=283232
+├─╮ provekit_backend_bn254::prove::prove_with_toml start: 399 MB current, 2.46M allocations
+│ ├─╮ provekit_backend_bn254::prove::prove start: 399 MB current, 2.46M allocations
+│ │ ├─╮ provekit_backend_bn254::prove::generate_noir_witness start: 399 MB current, 2.46M allocations
+│ │ ├─╯ 17.9 ms duration, 399 MB peak memory, 631 kB local, 399 MB current, 27.9k allocations
+│ │ ├─╮ provekit_backend_bn254::prove::prove_with_witness start: 399 MB current, 2.49M allocations
+│ │ │ ├─╮ provekit_backend_bn254::prove::prove_noir_inner start: 399 MB current, 2.49M allocations
+│ │ │ │ ├─╮ provekit_backend_bn254::prove::solve_w1 start: 320 MB current, 2.49M allocations
+│ │ │ │ │ ├─╮ provekit_backend_bn254::solver::solve_witness_vec start: 320 MB current, 2.49M allocations
+│ │ │ │ │ ├─╯ 3.83 ms duration, 320 MB peak memory, 1.25 kB local, 320 MB current, 181 allocations
+│ │ │ │ ├─╯ solve_w1: 4.28 ms duration, 320 MB peak memory, 1.48 kB local, 306 MB current, 187 allocations
+│ │ │ │ ├─╮ provekit_backend_bn254::prove::allocate_w1 start: 200 MB current, 4.70M allocations
+│ │ │ │ ├─╯ 139 μs duration, 201 MB peak memory, 524 kB local, 201 MB current, 17.0 allocations
+│ │ │ │ ├─╮ provekit_prover::whir_r1cs::commit start: 201 MB current, 4.70M allocations
+│ │ │ │ │ ├─╮ provekit_common::utils::pad_to_power_of_two start: 201 MB current, 4.70M allocations
+│ │ │ │ │ ├─╯ 22.7 μs duration, 201 MB peak memory, 280 B local, 201 MB current, 4.00 allocations
+│ │ │ │ │ ├─╮ whir::protocols::zook::commit::zook::commit vector_size=524288 num_rounds=3 start: 234 MB current, 4.70M allocations
+│ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×524288/16 rate 2⁻8.00 samples 19 in-domain start: 234 MB current, 4.70M allocations
+│ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=32788 codeword_length=8388608 start: 234 MB current, 4.70M allocations
+│ │ │ │ │ │ │ ├─╯ 6.22 s duration, 4.66 GB peak memory, 4.43 GB local, 4.66 GB current, 207 allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(8388608 x 16) size=134217728 start: 4.66 GB current, 4.70M allocations
+│ │ │ │ │ │ │ ├─╯ 3.11 s duration, 5.20 GB peak memory, 537 MB local, 5.20 GB current, 1.18M allocations
+│ │ │ │ │ │ ├─╯ commit: 9.33 s duration, 5.20 GB peak memory, 4.97 GB local, 5.20 GB current, 1.18M allocations
+│ │ │ │ │ ├─╯ zook::commit: 9.33 s duration, 5.20 GB peak memory, 4.97 GB local, 5.20 GB current, 1.18M allocations
+│ │ │ │ │ ├─╮ whir::protocols::whir::commit size=256 start: 5.20 GB current, 5.88M allocations
+│ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit_with_ood self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain start: 5.20 GB current, 5.88M allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain start: 5.20 GB current, 5.88M allocations
+│ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=16 codeword_length=4096 start: 5.20 GB current, 5.88M allocations
+│ │ │ │ │ │ │ │ ├─╯ 3.29 ms duration, 5.20 GB peak memory, 2.10 MB local, 5.20 GB current, 11.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(4096 x 16) size=65536 start: 5.20 GB current, 5.88M allocations
+│ │ │ │ │ │ │ │ ├─╯ 28.0 ms duration, 5.20 GB peak memory, 263 kB local, 5.20 GB current, 587 allocations
+│ │ │ │ │ │ │ ├─╯ commit: 31.3 ms duration, 5.20 GB peak memory, 2.36 MB local, 5.20 GB current, 610 allocations
+│ │ │ │ │ │ ├─╯ commit_with_ood: 31.3 ms duration, 5.20 GB peak memory, 2.36 MB local, 5.20 GB current, 631 allocations
+│ │ │ │ │ ├─╯ commit: 31.3 ms duration, 5.20 GB peak memory, 2.36 MB local, 5.20 GB current, 638 allocations
+│ │ │ │ ├─╯ commit: 9.36 s duration, 5.20 GB peak memory, 5.00 GB local, 5.20 GB current, 1.18M allocations
+│ │ │ │ ├─╮ provekit_backend_bn254::prove::solve_w2 start: 5.31 GB current, 8.17M allocations
+│ │ │ │ │ ├─╮ provekit_backend_bn254::solver::solve_witness_vec start: 5.31 GB current, 8.17M allocations
+│ │ │ │ │ ├─╯ 85.6 ms duration, 5.31 GB peak memory, 193 kB local, 5.31 GB current, 13.0 allocations
+│ │ │ │ ├─╯ solve_w2: 105 ms duration, 5.31 GB peak memory, 193 kB local, 5.07 GB current, 18.0 allocations
+│ │ │ │ ├─╮ provekit_backend_bn254::prove::allocate_w2 start: 5.07 GB current, 8.17M allocations
+│ │ │ │ ├─╯ 1.20 ms duration, 5.08 GB peak memory, 16.8 MB local, 5.08 GB current, 22.0 allocations
+│ │ │ │ ├─╮ provekit_prover::whir_r1cs::commit start: 5.08 GB current, 8.17M allocations
+│ │ │ │ │ ├─╮ provekit_common::utils::pad_to_power_of_two start: 5.08 GB current, 8.17M allocations
+│ │ │ │ │ ├─╯ 386 μs duration, 5.08 GB peak memory, 280 B local, 5.08 GB current, 4.00 allocations
+│ │ │ │ │ ├─╮ whir::protocols::zook::commit::zook::commit vector_size=524288 num_rounds=3 start: 5.10 GB current, 8.17M allocations
+│ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×524288/16 rate 2⁻8.00 samples 19 in-domain start: 5.10 GB current, 8.17M allocations
+│ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=32788 codeword_length=8388608 start: 5.10 GB current, 8.17M allocations
+│ │ │ │ │ │ │ ├─╯ 5.76 s duration, 9.40 GB peak memory, 4.29 GB local, 9.40 GB current, 10.0 allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(8388608 x 16) size=134217728 start: 9.40 GB current, 8.17M allocations
+│ │ │ │ │ │ │ ├─╯ 2.73 s duration, 9.93 GB peak memory, 537 MB local, 9.93 GB current, 1.18M allocations
+│ │ │ │ │ │ ├─╯ commit: 8.49 s duration, 9.93 GB peak memory, 4.83 GB local, 9.93 GB current, 1.18M allocations
+│ │ │ │ │ ├─╯ zook::commit: 8.49 s duration, 9.93 GB peak memory, 4.83 GB local, 9.93 GB current, 1.18M allocations
+│ │ │ │ ├─╯ commit: 8.49 s duration, 9.93 GB peak memory, 4.85 GB local, 9.93 GB current, 1.18M allocations
+│ │ │ │ ├─╮ provekit_prover::whir_r1cs::prove_noir start: 10.0 GB current, 9.35M allocations
+│ │ │ │ │ ├─╮ provekit_prover::whir_r1cs::prove_noir_inner start: 10.0 GB current, 9.35M allocations
+│ │ │ │ │ │ ├─╮ provekit_common::utils::sumcheck::calculate_witness_bounds start: 10.0 GB current, 9.35M allocations
+│ │ │ │ │ │ ├─╯ 99.5 ms duration, 10.1 GB peak memory, 53.0 MB local, 10.1 GB current, 9.00 allocations
+│ │ │ │ │ │ ├─╮ provekit_prover::whir_r1cs::run_zk_sumcheck_prover start: 10.1 GB current, 9.35M allocations
+│ │ │ │ │ │ │ ├─╮ provekit_common::utils::sumcheck::calculate_evaluations_over_boolean_hypercube_for_eq start: 10.1 GB current, 9.35M allocations
+│ │ │ │ │ │ │ ├─╯ 17.4 ms duration, 10.1 GB peak memory, 16.8 MB local, 10.1 GB current, 6.00 allocations
+│ │ │ │ │ │ ├─╯ run_zk_sumcheck_prover: 208 ms duration, 10.1 GB peak memory, 50.3 MB local, 10.0 GB current, 413 allocations
+│ │ │ │ │ │ ├─╮ provekit_common::utils::sumcheck::transpose_r1cs_matrices start: 10.0 GB current, 9.35M allocations
+│ │ │ │ │ │ ├─╯ 158 ms duration, 10.2 GB peak memory, 210 MB local, 10.1 GB current, 16.0 allocations
+│ │ │ │ │ │ ├─╮ provekit_common::utils::sumcheck::multiply_transposed_by_eq_alpha start: 10.1 GB current, 9.35M allocations
+│ │ │ │ │ │ │ ├─╮ provekit_common::utils::sumcheck::calculate_evaluations_over_boolean_hypercube_for_eq start: 10.1 GB current, 9.35M allocations
+│ │ │ │ │ │ │ ├─╯ 7.97 ms duration, 10.1 GB peak memory, 9.05 MB local, 10.1 GB current, 6.00 allocations
+│ │ │ │ │ │ ├─╯ multiply_transposed_by_eq_alpha: 80.0 ms duration, 10.2 GB peak memory, 36.2 MB local, 10.1 GB current, 14.0 allocations
+│ │ │ │ │ │ ├─╮ provekit_prover::whir_r1cs::prove_from_alphas_ctx start: 10.1 GB current, 9.35M allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::zook::prover::zook::prove_round msg_len=32768 message_len=1048576 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=5 vector_size=4 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 10×4/1 rate 2⁻4.00 samples 38 in-domain start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=10 polynomial_len=4 codeword_length=64 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 7.91 ms duration, 10.2 GB peak memory, 21.0 kB local, 10.2 GB current, 11.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(64 x 10) size=640 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 105 μs duration, 10.2 GB peak memory, 6.44 kB local, 10.2 GB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 8.07 ms duration, 10.2 GB peak memory, 27.5 kB local, 10.2 GB current, 44.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 8.10 ms duration, 10.2 GB peak memory, 30.1 kB local, 10.2 GB current, 72.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 36.0 μs duration, 10.2 GB peak memory, 280 B local, 10.2 GB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 16.1 μs duration, 10.2 GB peak memory, 280 B local, 10.2 GB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 49.6 μs duration, 10.2 GB peak memory, 280 B local, 10.2 GB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 12.6 μs duration, 10.2 GB peak memory, 280 B local, 10.2 GB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 10.7 μs duration, 10.2 GB peak memory, 280 B local, 10.2 GB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 237 ms duration, 10.2 GB peak memory, 616 B local, 10.2 GB current, 88.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=1 vector_size=32 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=2 polynomial_len=32 codeword_length=512 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 119 μs duration, 10.2 GB peak memory, 33.1 kB local, 10.2 GB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(512 x 2) size=1024 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 796 μs duration, 10.2 GB peak memory, 33.1 kB local, 10.2 GB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 986 μs duration, 10.2 GB peak memory, 66.3 kB local, 10.2 GB current, 42.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 1.03 ms duration, 10.2 GB peak memory, 69.7 kB local, 10.2 GB current, 58.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::code_switch::prove start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×32768/16 rate 2⁻7.99 samples 19 in-domain start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=2068 codeword_length=524288 start: 10.2 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 649 ms duration, 10.5 GB peak memory, 268 MB local, 10.5 GB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(524288 x 16) size=8388608 start: 10.5 GB current, 9.36M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 269 ms duration, 10.5 GB peak memory, 33.6 MB local, 10.5 GB current, 73.7k allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 918 ms duration, 10.5 GB peak memory, 302 MB local, 10.5 GB current, 73.8k allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 3.98 s duration, 10.5 GB peak memory, 2.26 kB local, 10.5 GB current, 37.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×524288/16 rate 2⁻8.00 samples 19 in-domain start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(8388608 x 16) num_indices=19 start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=19 start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 214 μs duration, 10.5 GB peak memory, 31.8 kB local, 10.5 GB current, 41.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 229 μs duration, 10.5 GB peak memory, 32.0 kB local, 10.5 GB current, 51.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(8388608 x 16) num_indices=19 start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=19 start: 10.5 GB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 53.0 μs duration, 10.5 GB peak memory, 48.0 kB local, 10.5 GB current, 40.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 59.9 μs duration, 10.5 GB peak memory, 48.3 kB local, 10.5 GB current, 50.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 406 μs duration, 10.5 GB peak memory, 111 kB local, 10.5 GB current, 151 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 6.00 s duration, 10.5 GB peak memory, 302 MB local, 821 MB current, 74.1k allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=5 vector_size=4 with_discharge=true start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 2.86 μs duration, 821 MB peak memory, 280 B local, 821 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 10×4/1 rate 2⁻4.00 samples 38 in-domain start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(64 x 10) num_indices=28 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=28 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 8.77 μs duration, 821 MB peak memory, 1.27 kB local, 821 MB current, 18.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 14.7 μs duration, 821 MB peak memory, 1.55 kB local, 821 MB current, 28.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 71.5 μs duration, 821 MB peak memory, 35.8 kB local, 821 MB current, 53.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 127 μs duration, 821 MB peak memory, 35.3 kB local, 821 MB current, 195 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=1 vector_size=32 with_discharge=true start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 1.74 μs duration, 821 MB peak memory, 280 B local, 821 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(512 x 2) num_indices=38 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=38 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 18.4 μs duration, 821 MB peak memory, 4.73 kB local, 821 MB current, 23.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 23.1 μs duration, 821 MB peak memory, 5.00 kB local, 821 MB current, 33.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 81.8 μs duration, 821 MB peak memory, 11.7 kB local, 821 MB current, 56.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 125 μs duration, 821 MB peak memory, 10.9 kB local, 821 MB current, 213 allocations
+│ │ │ │ │ │ │ ├─╯ zook::prove_round: 6.25 s duration, 10.5 GB peak memory, 238 MB local, 821 MB current, 74.8k allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::zook::prover::zook::prove_round msg_len=2048 message_len=32768 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=4 vector_size=4 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=8 polynomial_len=4 codeword_length=64 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 144 μs duration, 821 MB peak memory, 16.7 kB local, 821 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(64 x 8) size=512 start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 110 μs duration, 821 MB peak memory, 6.44 kB local, 821 MB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 298 μs duration, 821 MB peak memory, 23.1 kB local, 821 MB current, 42.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 324 μs duration, 821 MB peak memory, 25.3 kB local, 821 MB current, 67.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 821 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 8.08 μs duration, 821 MB peak memory, 280 B local, 821 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 819 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 9.47 μs duration, 819 MB peak memory, 280 B local, 819 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 819 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 8.58 μs duration, 819 MB peak memory, 280 B local, 819 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 8.07 μs duration, 818 MB peak memory, 280 B local, 818 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 15.8 ms duration, 821 MB peak memory, 584 B local, 818 MB current, 72.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=1 vector_size=32 start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=2 polynomial_len=32 codeword_length=512 start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 105 μs duration, 818 MB peak memory, 33.1 kB local, 818 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(512 x 2) size=1024 start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 448 μs duration, 818 MB peak memory, 33.1 kB local, 818 MB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 567 μs duration, 818 MB peak memory, 66.3 kB local, 818 MB current, 42.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 578 μs duration, 818 MB peak memory, 69.7 kB local, 818 MB current, 58.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::code_switch::prove start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×2048/16 rate 2⁻8.81 samples 17 in-domain start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=146 codeword_length=65536 start: 818 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 97.8 ms duration, 852 MB peak memory, 33.6 MB local, 852 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(65536 x 16) size=1048576 start: 852 MB current, 9.43M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 72.7 ms duration, 856 MB peak memory, 4.19 MB local, 856 MB current, 9.23k allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 175 ms duration, 856 MB peak memory, 37.8 MB local, 856 MB current, 9.25k allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 856 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 300 ms duration, 856 MB peak memory, 2.26 kB local, 856 MB current, 37.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×32768/16 rate 2⁻7.99 samples 19 in-domain start: 856 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(524288 x 16) num_indices=19 start: 856 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=19 start: 856 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 47.7 μs duration, 856 MB peak memory, 76.0 kB local, 856 MB current, 35.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 57.2 μs duration, 856 MB peak memory, 76.3 kB local, 856 MB current, 45.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 127 μs duration, 856 MB peak memory, 96.8 kB local, 856 MB current, 70.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 534 ms duration, 856 MB peak memory, 37.9 MB local, 554 MB current, 9.39k allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=4 vector_size=4 with_discharge=true start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 8.08 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(64 x 8) num_indices=27 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=27 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 8.22 μs duration, 554 MB peak memory, 1.34 kB local, 554 MB current, 18.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 23.0 μs duration, 554 MB peak memory, 1.61 kB local, 554 MB current, 28.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 85.0 μs duration, 554 MB peak memory, 23.5 kB local, 554 MB current, 52.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 139 μs duration, 554 MB peak memory, 29.5 kB local, 554 MB current, 170 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=1 vector_size=32 with_discharge=true start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 2.01 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(512 x 2) num_indices=37 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=37 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 19.6 μs duration, 554 MB peak memory, 4.89 kB local, 554 MB current, 23.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 40.0 μs duration, 554 MB peak memory, 5.16 kB local, 554 MB current, 33.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 114 μs duration, 554 MB peak memory, 11.7 kB local, 554 MB current, 56.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 158 μs duration, 554 MB peak memory, 10.9 kB local, 554 MB current, 213 allocations
+│ │ │ │ │ │ │ ├─╯ zook::prove_round: 551 ms duration, 856 MB peak memory, 35.0 MB local, 554 MB current, 10.0k allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::zook::prover::zook::prove_round msg_len=128 message_len=2048 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=4 vector_size=4 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=8 polynomial_len=4 codeword_length=64 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 36.0 μs duration, 554 MB peak memory, 16.7 kB local, 554 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(64 x 8) size=512 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 91.7 μs duration, 554 MB peak memory, 6.44 kB local, 554 MB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 144 μs duration, 554 MB peak memory, 23.1 kB local, 554 MB current, 42.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 152 μs duration, 554 MB peak memory, 25.3 kB local, 554 MB current, 67.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 4.83 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 5.55 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 5.44 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 5.21 μs duration, 554 MB peak memory, 280 B local, 554 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 417 μs duration, 554 MB peak memory, 584 B local, 554 MB current, 72.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::commit num_masks=1 vector_size=32 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=2 polynomial_len=32 codeword_length=512 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 102 μs duration, 554 MB peak memory, 33.1 kB local, 554 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(512 x 2) size=1024 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 443 μs duration, 554 MB peak memory, 33.1 kB local, 554 MB current, 20.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 583 μs duration, 554 MB peak memory, 66.3 kB local, 554 MB current, 42.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::commit: 610 μs duration, 554 MB peak memory, 69.7 kB local, 554 MB current, 58.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::code_switch::prove start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×128/1 rate 2⁻10.84 samples 14 in-domain start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=1 polynomial_len=143 codeword_length=262144 start: 554 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 23.5 ms duration, 562 MB peak memory, 8.39 MB local, 562 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(262144 x 1) size=262144 start: 562 MB current, 9.44M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 127 ms duration, 579 MB peak memory, 16.8 MB local, 579 MB current, 2.31k allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 151 ms duration, 579 MB peak memory, 25.2 MB local, 579 MB current, 2.34k allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 579 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 1.09 s duration, 579 MB peak memory, 2.26 kB local, 579 MB current, 37.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×2048/16 rate 2⁻8.81 samples 17 in-domain start: 579 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(65536 x 16) num_indices=17 start: 579 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=17 start: 579 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 51.0 μs duration, 579 MB peak memory, 8.28 kB local, 579 MB current, 31.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 92.9 μs duration, 579 MB peak memory, 8.55 kB local, 579 MB current, 41.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 182 μs duration, 579 MB peak memory, 34.8 kB local, 579 MB current, 66.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 1.25 s duration, 579 MB peak memory, 25.2 MB local, 541 MB current, 2.47k allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=4 vector_size=4 with_discharge=true start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 19.0 μs duration, 541 MB peak memory, 280 B local, 541 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(64 x 8) num_indices=28 start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=28 start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 23.8 μs duration, 541 MB peak memory, 1.30 kB local, 541 MB current, 18.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 63.7 μs duration, 541 MB peak memory, 1.58 kB local, 541 MB current, 28.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 151 μs duration, 541 MB peak memory, 24.0 kB local, 541 MB current, 52.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 265 μs duration, 541 MB peak memory, 23.7 kB local, 541 MB current, 169 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::mask_proximity::mask_proximity::prove num_masks=1 vector_size=32 with_discharge=true start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 18.0 μs duration, 541 MB peak memory, 280 B local, 541 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(512 x 2) num_indices=38 start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=38 start: 541 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ │ ├─╯ 56.5 μs duration, 541 MB peak memory, 5.14 kB local, 541 MB current, 23.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ open: 97.8 μs duration, 541 MB peak memory, 5.42 kB local, 541 MB current, 33.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 207 μs duration, 541 MB peak memory, 12.1 kB local, 541 MB current, 56.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ mask_proximity::prove: 332 μs duration, 541 MB peak memory, 11.3 kB local, 541 MB current, 213 allocations
+│ │ │ │ │ │ │ ├─╯ zook::prove_round: 1.25 s duration, 579 MB peak memory, 25.1 MB local, 541 MB current, 3.09k allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×128/1 rate 2⁻10.84 samples 14 in-domain start: 524 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=1 polynomial_len=143 codeword_length=262144 start: 524 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 30.2 ms duration, 533 MB peak memory, 8.39 MB local, 533 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(262144 x 1) size=262144 start: 533 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 118 ms duration, 550 MB peak memory, 16.8 MB local, 550 MB current, 2.31k allocations
+│ │ │ │ │ │ │ ├─╯ commit: 149 ms duration, 550 MB peak memory, 25.2 MB local, 550 MB current, 2.34k allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ ├─╯ 3.48 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×128/1 rate 2⁻10.84 samples 14 in-domain start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(262144 x 1) num_indices=14 start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=14 start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 30.7 μs duration, 550 MB peak memory, 8.06 kB local, 550 MB current, 33.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ open: 38.0 μs duration, 550 MB peak memory, 8.33 kB local, 550 MB current, 43.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(262144 x 1) num_indices=14 start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=14 start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 30.0 μs duration, 550 MB peak memory, 8.06 kB local, 550 MB current, 33.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ open: 34.5 μs duration, 550 MB peak memory, 8.33 kB local, 550 MB current, 43.0 allocations
+│ │ │ │ │ │ │ ├─╯ open: 117 μs duration, 550 MB peak memory, 10.5 kB local, 550 MB current, 111 allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.77 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.99 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.71 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.62 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.69 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.62 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 550 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.61 μs duration, 550 MB peak memory, 280 B local, 550 MB current, 4.00 allocations
+│ │ │ │ │ │ │ ├─╯ prove: 115 μs duration, 550 MB peak memory, 680 B local, 550 MB current, 111 allocations
+│ │ │ │ │ │ │ ├─╮ whir::protocols::whir::prover::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 19.7 μs duration, 387 MB peak memory, 280 B local, 387 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 18.6 μs duration, 387 MB peak memory, 280 B local, 387 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 18.3 μs duration, 387 MB peak memory, 280 B local, 387 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 31.7 μs duration, 387 MB peak memory, 280 B local, 387 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 364 μs duration, 387 MB peak memory, 584 B local, 387 MB current, 66.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit_with_ood self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::commit self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ provekit_backend_bn254::ntt::interleaved_encode num_polynomials=16 polynomial_len=1 codeword_length=2048 start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 62.0 μs duration, 388 MB peak memory, 1.05 MB local, 388 MB current, 10.0 allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::commit self=MatrixCommit(2048 x 16) size=32768 start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 14.6 ms duration, 388 MB peak memory, 131 kB local, 388 MB current, 299 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ commit: 14.7 ms duration, 388 MB peak memory, 1.18 MB local, 388 MB current, 321 allocations
+│ │ │ │ │ │ │ │ ├─╯ commit_with_ood: 14.8 ms duration, 388 MB peak memory, 1.18 MB local, 388 MB current, 341 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 3.31 s duration, 388 MB peak memory, 2.26 kB local, 388 MB current, 37.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(4096 x 16) num_indices=19 start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=19 start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 42.1 μs duration, 388 MB peak memory, 6.65 kB local, 388 MB current, 27.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 83.7 μs duration, 388 MB peak memory, 6.92 kB local, 388 MB current, 37.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ open: 174 μs duration, 388 MB peak memory, 27.4 kB local, 388 MB current, 59.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 24.2 μs duration, 388 MB peak memory, 280 B local, 388 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 22.9 μs duration, 388 MB peak memory, 280 B local, 388 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 21.7 μs duration, 388 MB peak memory, 280 B local, 388 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╯ 20.1 μs duration, 388 MB peak memory, 280 B local, 388 MB current, 4.00 allocations
+│ │ │ │ │ │ │ │ ├─╯ prove: 312 μs duration, 388 MB peak memory, 584 B local, 388 MB current, 66.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::proof_of_work::prove start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 1.75 s duration, 388 MB peak memory, 2.26 kB local, 388 MB current, 37.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::irs_commit::open self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::matrix_commit::open self=MatrixCommit(2048 x 16) num_indices=14 start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╮ whir::protocols::merkle_tree::open num_indices=14 start: 388 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ │ │ ├─╯ 56.1 μs duration, 389 MB peak memory, 135 kB local, 389 MB current, 26.0 allocations
+│ │ │ │ │ │ │ │ │ ├─╯ open: 166 μs duration, 389 MB peak memory, 135 kB local, 389 MB current, 36.0 allocations
+│ │ │ │ │ │ │ │ ├─╯ open: 249 μs duration, 389 MB peak memory, 151 kB local, 389 MB current, 59.0 allocations
+│ │ │ │ │ │ │ │ ├─╮ whir::protocols::sumcheck::prove start: 387 MB current, 9.45M allocations
+│ │ │ │ │ │ │ │ ├─╯ 25.4 μs duration, 387 MB peak memory, 304 B local, 387 MB current, 6.00 allocations
+│ │ │ │ │ │ │ ├─╯ prove: 5.11 s duration, 389 MB peak memory, 1.33 MB local, 387 MB current, 718 allocations
+│ │ │ │ │ │ ├─╯ prove_from_alphas_ctx: 13.6 s duration, 10.5 GB peak memory, 340 MB local, 385 MB current, 94.8k allocations
+│ │ │ │ │ ├─╯ prove_noir_inner: 14.2 s duration, 10.5 GB peak memory, 444 MB local, 291 MB current, 96.7k allocations
+│ │ │ │ ├─╯ prove_noir: 14.2 s duration, 10.5 GB peak memory, 444 MB local, 150 MB current, 96.7k allocations
+│ │ │ ├─╯ prove_noir_inner: 32.9 s duration, 10.5 GB peak memory, 10.1 GB local, 135 MB current, 6.96M allocations
+│ │ ├─╯ prove_with_witness: 32.9 s duration, 10.5 GB peak memory, 10.1 GB local, 135 MB current, 6.96M allocations
+│ ├─╯ prove: 32.9 s duration, 10.5 GB peak memory, 10.1 GB local, 135 MB current, 6.99M allocations
+├─╯ prove_with_toml: 32.9 s duration, 10.5 GB peak memory, 10.1 GB local, 135 MB current, 6.99M allocations
+raw proof bytes: narg_string=15815 hints=132613 total=148428 public_inputs=3
+├─╮ provekit_common::file::io::write path="<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.3.np" start: 135 MB current, 9.45M allocations
+│ ├─╮ provekit_common::file::io::bin::write_bin path="<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.3.np" format=[78, 80, 83, 80, 114, 111, 111, 102] version=(3, 0) compression=Zstd hash_config=None start: 135 MB current, 9.45M allocations
+│ │ │ 5.64 ms INFO Wrote 140 kB to "<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.3.np" path="<repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.3.np" size=140463
+│ ├─╯ 5.70 ms duration, 135 MB peak memory, 439 kB local, 135 MB current, 33.0 allocations
+├─╯ write: 6.05 ms duration, 135 MB peak memory, 439 kB local, 135 MB current, 43.0 allocations
+╯ run: 34.2 s duration, 10.5 GB peak memory, 10.5 GB local, 134 MB current, 9.45M allocations
+	Command being timed: "provekit-cli prove -p <repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.pkp -i xmss_p2_h20/Prover.toml -o <repo>/results/prove/20261214T0513Z/xmss_p2_h20-pk/xmss_p2_h20.3.np"
+	User time (seconds): 168.55
+	System time (seconds): 6.05
+	Percent of CPU this job got: 524%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:33.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10291692
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2765629
+	Voluntary context switches: 3530
+	Involuntary context switches: 131694
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 280
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

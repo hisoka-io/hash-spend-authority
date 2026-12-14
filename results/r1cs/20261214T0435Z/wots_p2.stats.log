@@ -1,0 +1,106 @@
+╮ provekit_cli::cmd::circuit_stats::run start: 39.1 kB current, 21.0 allocations
+
+╔═══════════════════════════════════════════════════════════════╗
+║                   ACIR Circuit Analysis                       ║
+╚═══════════════════════════════════════════════════════════════╝
+Circuit: <repo>/circuits/target/wots_p2.json
+
+┌─ Circuit I/O Summary
+│  Private inputs:  73
+│  Public inputs:   1
+│  Return values:   2
+└─────────────────────────────────────────────
+
+┌─ AssertZero Constraints
+│  Opcodes:             3555
+│  Multiplication terms: 2328
+└─────────────────────────────────────────────
+
+┌─ Black Box Functions
+│  RANGE:                       2198
+│  Poseidon2Permutation:        1032
+└─────────────────────────────────────────────
+
+┌─ Range Checks
+│    8-bit:     1064
+│    1-bit:      967
+│    4-bit:      132
+│   32-bit:       30
+│   28-bit:        4
+│   24-bit:        1
+└─────────────────────────────────────────────
+
+┌─ Function Calls
+│  Brillig (unconstrained): 1136 calls (3 unique)
+└─────────────────────────────────────────────
+
+╔═══════════════════════════════════════════════════════════════╗
+║                R1CS Complexity Breakdown                      ║
+╚═══════════════════════════════════════════════════════════════╝
+Base witnesses:                          8792 witnesses  (ACIR + constant)
+AssertZero (3555 opcodes):                 4560 constraints     9796 witnesses
+Poseidon2 Permutation (1032 calls):      276576 constraints   363264 witnesses
+
+┌─ Range Check Details
+│    8-bit:     1064 checks
+│    1-bit:      967 checks
+│    4-bit:      132 checks
+│   32-bit:       30 checks
+│   28-bit:        4 checks
+│   24-bit:        1 checks
+└─────────────────────────────────────────────
+
+┌─ Batched Operations (Exact Breakdown)
+│  RANGE (2198 non-SHA256, 0 from SHA256):     2611 constraints     2292 witnesses
+│         (optimal base width: 8 bits)
+│
+│  Total batched:           2611 constraints     2292 witnesses
+└─────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+TRACKED CONSTRAINTS:   283747  (sum of breakdown)
+TRACKED WITNESSES:     375352  (sum of breakdown, excludes base)
+══════════════════════════════════════════════════════════════════════
+TOTAL CONSTRAINTS:     283747  (2^18.11)
+TOTAL WITNESSES:       375353  (2^18.52)
+══════════════════════════════════════════════════════════════════════
+
+R1CS Matrix Sparsity: A = 2480821 entries, B = 4649906 entries, C = 290557 entries
+
+│ 1.21  s INFO Gaussian elimination: found 6397 linear constraints out of 283747
+│ 1.24  s INFO Gaussian elimination: 6397 substitutions found
+│ 1.24  s INFO Gaussian elimination: phase 2b (backward chains) complete
+│ 1.26  s INFO Gaussian elimination: phase 3 (rebuild rows in parallel) complete
+│ 1.33  s INFO Gaussian elimination: phase 4 (intern + assemble matrices) complete
+│ 1.90  s INFO Column removal: 375353 -> 277871 real + 93263 virtual witnesses (371134 total for solving), 4219 builders pruned
+│ 1.93  s INFO Gaussian elimination: phase 5 (remove dead columns) complete
+│ 1.93  s INFO Gaussian elimination: 283747 -> 277350 constraints (2.3% reduction), 6397 substitutions
+│ 1.93  s INFO Column removal: 375353 -> 277871 witnesses (26.0% reduction), 4219 builders pruned
+
+╔═══════════════════════════════════════════════════════════════╗
+║           Gaussian Elimination Optimization                   ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─ Before Optimization
+│  Constraints:    283747  (2^18.11)
+│  Witnesses:      375353  (2^18.52)
+│  A entries:     2480821
+│  B entries:     4649906
+│  C entries:      290557
+└─────────────────────────────────────────────
+
+┌─ After Optimization
+│  Constraints:    277350  (2^18.08)
+│  Witnesses:      277871  (2^18.08)  committed to WHIR
+│  Virtual:         93263           solving only, not committed
+│  A entries:     2465176
+│  B entries:     4639286
+│  C entries:      278941
+└─────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+CONSTRAINT REDUCTION:    2.25%  (283747 -> 277350)
+WITNESS REDUCTION:      25.97%  (375353 -> 277871 committed + 93263 virtual)
+══════════════════════════════════════════════════════════════════════
+
+╯ 1.97 s duration, 787 MB peak memory, 787 MB local, 159 kB current, 5.15M allocations

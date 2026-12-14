@@ -1,0 +1,4 @@
+nargo version = 1.0.0
+noirc version = 1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c
+(git version hash: 275d3ab1a5c916c6ea73e8d6b943f685f574500c, is dirty: false)
+bb 5.3.0

@@ -1,0 +1,56 @@
+╮ provekit_cli::cmd::prepare::run start: 39.3 kB current, 36.0 allocations
+│  302 ms INFO Number of opcodes before: 28731
+│  308 ms INFO Number of opcodes 18946
+│  318 ms INFO Number of opcodes after: 18946
+│  318 ms INFO Opcode count stabilized: true
+├─╮ provekit_r1cs_compiler::noir_proof_scheme::from_program start: 19.9 MB current, 3.53M allocations
+│ │  106 μs INFO Program noir version: 1.0.0-beta.26+40d6574f851d926f93e0c3a271bac3e6e82ac905
+│ │  128 μs INFO Program entry point: fn main(value: Field, token: Field, psi: Field, leaf_index: Field, intent: pub Field, sk: Field);
+│ │  135 μs INFO ACIR: 18946 opcodes.
+│ │  941 ms INFO R1CS 181167 constraints, 390675 witnesses, A 551661 entries, B 189216 entries, C 318080 entries
+│ │  943 ms INFO Gaussian elimination: found 23831 linear constraints out of 181167
+│ │ 1.04  s INFO Gaussian elimination: 23831 substitutions found
+│ │ 1.06  s INFO Gaussian elimination: phase 2b (backward chains) complete
+│ │ 1.08  s INFO Gaussian elimination: phase 3 (rebuild rows in parallel) complete
+│ │ 1.09  s INFO Gaussian elimination: phase 4 (intern + assemble matrices) complete
+│ │ 1.48  s INFO Column removal: 390675 -> 303297 real + 87185 virtual witnesses (390482 total for solving), 193 builders pruned
+│ │ 1.49  s INFO Gaussian elimination: phase 5 (remove dead columns) complete
+│ │ 1.49  s INFO Gaussian elimination: 181167 -> 157336 constraints (13.2% reduction), 23831 substitutions
+│ │ 1.49  s INFO Column removal: 390675 -> 303297 witnesses (22.4% reduction), 193 builders pruned
+│ │ 1.50  s INFO After GE optimization: 157336 constraints, 303297 witnesses (23831 eliminated, 13.2% constraint reduction)
+│ │ 2.14  s INFO Witness split: w1 = 147756, w2 = 155541 (real, committed) + 87185 virtual (solving only)
+├─╯ 2.17 s duration, 372 MB peak memory, 352 MB local, 95.5 MB current, 4.48M allocations
+├─╮ provekit_common::file::io::write path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkp" start: 171 MB current, 8.04M allocations
+│ ├─╮ provekit_common::file::io::bin::write_bin path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkp" format=[80, 114, 118, 75, 105, 116, 80, 114] version=(4, 0) compression=Xz hash_config=Some(Keccak) start: 171 MB current, 8.04M allocations
+│ │ │ 10.1  s INFO Wrote 1.34 MB to "<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkp" path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkp" size=1337265
+│ ├─╯ 10.1 s duration, 208 MB peak memory, 37.0 MB local, 171 MB current, 383k allocations
+├─╯ write: 10.1 s duration, 208 MB peak memory, 37.0 MB local, 171 MB current, 383k allocations
+├─╮ provekit_common::file::io::write path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkv" start: 32.7 MB current, 8.42M allocations
+│ ├─╮ provekit_common::file::io::bin::write_bin path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkv" format=[80, 114, 118, 75, 105, 116, 86, 114] version=(4, 0) compression=Zstd hash_config=Some(Keccak) start: 32.7 MB current, 8.42M allocations
+│ │ │ 40.2 ms INFO Wrote 1.97 MB to "<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkv" path="<repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkv" size=1970389
+│ ├─╯ 40.3 ms duration, 44.4 MB peak memory, 11.7 MB local, 32.7 MB current, 170 allocations
+├─╯ write: 50.6 ms duration, 44.4 MB peak memory, 11.7 MB local, 32.7 MB current, 180 allocations
+╯ run: 12.7 s duration, 372 MB peak memory, 372 MB local, 168 kB current, 8.42M allocations
+	Command being timed: "provekit-cli prepare . --hash keccak --witness-mode zk -p <repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkp -v <repo>/results/prove/20261214T0513Z/prf_k_nr-pk/prf_k_nr.pkv"
+	User time (seconds): 7.47
+	System time (seconds): 0.49
+	Percent of CPU this job got: 67%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.85
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 429272
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 157101
+	Voluntary context switches: 720
+	Involuntary context switches: 6806
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 7176
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,18 @@
+UltraHonk gates (bb 5.3.0)
+  per Keccak-f block m = 16,577.6; first-call overhead O = 24,040.4; per chain s = 262,540.3
+  WOTS+ Keccak predicted 17,893,089 vs measured 17,910,152 (-0.095%) [calibration]
+  XMSS Keccak per level (measured slope h10->h20) = 17,422.3; lower bound kf64 - O = 16,577.6
+  XMSS Poseidon2 per level = 79.3
+  WOTS+ Poseidon2 authority over the note core = 85,167; PRF = 74
+R1CS before ProveKit optimisation
+  per Keccak-f block m = 113,974.0; first-call overhead O = 66,056.0; per chain s = 1,643,330.0
+  WOTS+ Keccak (plain Noir) DERIVED 112,240,643
+  XMSS Keccak per level lower bound 114,512.0; h10 about 113,385,763; h20 about 114,530,883
+  XMSS Poseidon2 per level = 274.0
+  WOTS+ Poseidon2 authority over the note core = 282,937; PRF = 269
+R1CS after ProveKit optimisation
+  per Keccak-f block m = 90,063.2; first-call overhead O = 66,246.8; per chain s = 1,298,527.3
+  WOTS+ Keccak (plain Noir) DERIVED 88,703,284
+  XMSS Keccak per level lower bound 90,483.2; h10 about 89,608,117; h20 about 90,512,950
+  XMSS Poseidon2 per level = 267.0
+  WOTS+ Poseidon2 authority over the note core = 276,558; PRF = 264

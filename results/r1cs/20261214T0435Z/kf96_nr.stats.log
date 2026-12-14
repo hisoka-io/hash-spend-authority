@@ -1,0 +1,155 @@
+╮ provekit_cli::cmd::circuit_stats::run start: 39.1 kB current, 21.0 allocations
+
+╔═══════════════════════════════════════════════════════════════╗
+║                   ACIR Circuit Analysis                       ║
+╚═══════════════════════════════════════════════════════════════╝
+Circuit: <repo>/circuits/target/kf96_nr.json
+
+┌─ Circuit I/O Summary
+│  Private inputs:  96
+│  Public inputs:   0
+│  Return values:   32
+└─────────────────────────────────────────────
+
+┌─ AssertZero Constraints
+│  Opcodes:             5470
+│  Multiplication terms: 0
+└─────────────────────────────────────────────
+
+┌─ Black Box Functions
+│  RANGE:                       5808
+│  XOR:                         3547
+│  AND:                         1158
+└─────────────────────────────────────────────
+
+┌─ Range Checks
+│   32-bit:     1504
+│    1-bit:      576
+│   31-bit:      288
+│    8-bit:      272
+│    3-bit:      144
+│   21-bit:      144
+│   11-bit:      144
+│    7-bit:      144
+│   12-bit:      144
+│    9-bit:      144
+│   14-bit:      144
+│   23-bit:      144
+│    2-bit:      144
+│   25-bit:      144
+│   24-bit:      144
+│   29-bit:      144
+│   28-bit:      144
+│    4-bit:      144
+│   18-bit:      144
+│   20-bit:      144
+│   30-bit:      144
+│   13-bit:       96
+│   15-bit:       96
+│   27-bit:       96
+│    6-bit:       96
+│   10-bit:       96
+│   17-bit:       48
+│   19-bit:       48
+│   26-bit:       48
+│    5-bit:       48
+│   22-bit:       48
+└─────────────────────────────────────────────
+
+┌─ AND Operations
+│  (32, 32) bits:     1158 occurrences
+│  Input types:
+│    Constant & Constant: 0
+│    Witness & Constant:  0
+│    Witness & Witness:   1158
+└─────────────────────────────────────────────
+
+┌─ XOR Operations
+│  (32, 32) bits:     3547 occurrences
+│  Has constant inputs: true
+│  Input types:
+│    Constant & Constant: 0
+│    Witness & Constant:  41
+│    Witness & Witness:   3506
+└─────────────────────────────────────────────
+
+┌─ Function Calls
+│  Brillig (unconstrained): 2792 calls (2 unique)
+└─────────────────────────────────────────────
+
+╔═══════════════════════════════════════════════════════════════╗
+║                R1CS Complexity Breakdown                      ║
+╚═══════════════════════════════════════════════════════════════╝
+Base witnesses:                         13080 witnesses  (ACIR + constant)
+AssertZero (5470 opcodes):                19544 constraints    69375 witnesses
+
+┌─ Range Check Details
+│   32-bit:     1504 checks
+│    1-bit:      576 checks
+│   31-bit:      288 checks
+│    8-bit:      272 checks
+│    3-bit:      144 checks
+│   21-bit:      144 checks
+│   11-bit:      144 checks
+│    7-bit:      144 checks
+│   12-bit:      144 checks
+│    9-bit:      144 checks
+│  ... and 21 more bit-widths
+└─────────────────────────────────────────────
+
+┌─ Batched Operations (Exact Breakdown)
+│  BINOP (1158 AND + 3547 XOR, 0 from SHA256):   140821 constraints   290714 witnesses
+│         (optimal atomic width: 8 bits)
+│  RANGE (5808 non-SHA256, 0 from SHA256):    20691 constraints    30923 witnesses
+│         (optimal base width: 8 bits)
+│
+│  Total batched:         161512 constraints   321637 witnesses
+└─────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+TRACKED CONSTRAINTS:   181056  (sum of breakdown)
+TRACKED WITNESSES:     391012  (sum of breakdown, excludes base)
+══════════════════════════════════════════════════════════════════════
+TOTAL CONSTRAINTS:     181056  (2^17.47)
+TOTAL WITNESSES:       391013  (2^18.58)
+══════════════════════════════════════════════════════════════════════
+
+R1CS Matrix Sparsity: A = 545805 entries, B = 176405 entries, C = 318661 entries
+
+│ 1.12  s INFO Gaussian elimination: found 23950 linear constraints out of 181056
+│ 1.23  s INFO Gaussian elimination: 23942 substitutions found
+│ 1.25  s INFO Gaussian elimination: phase 2b (backward chains) complete
+│ 1.27  s INFO Gaussian elimination: phase 3 (rebuild rows in parallel) complete
+│ 1.28  s INFO Gaussian elimination: phase 4 (intern + assemble matrices) complete
+│ 1.55  s INFO Column removal: 391013 -> 303796 real + 87129 virtual witnesses (390925 total for solving), 88 builders pruned
+│ 1.57  s INFO Gaussian elimination: phase 5 (remove dead columns) complete
+│ 1.57  s INFO Gaussian elimination: 181056 -> 157114 constraints (13.2% reduction), 23942 substitutions
+│ 1.57  s INFO Column removal: 391013 -> 303796 witnesses (22.3% reduction), 88 builders pruned
+
+╔═══════════════════════════════════════════════════════════════╗
+║           Gaussian Elimination Optimization                   ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─ Before Optimization
+│  Constraints:    181056  (2^17.47)
+│  Witnesses:      391013  (2^18.58)
+│  A entries:      545805
+│  B entries:      176405
+│  C entries:      318661
+└─────────────────────────────────────────────
+
+┌─ After Optimization
+│  Constraints:    157114  (2^17.26)
+│  Witnesses:      303796  (2^18.21)  committed to WHIR
+│  Virtual:         87129           solving only, not committed
+│  A entries:      449191
+│  B entries:      298288
+│  C entries:      253042
+└─────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+CONSTRAINT REDUCTION:   13.22%  (181056 -> 157114)
+WITNESS REDUCTION:      22.31%  (391013 -> 303796 committed + 87129 virtual)
+══════════════════════════════════════════════════════════════════════
+
+╯ 1.58 s duration, 274 MB peak memory, 274 MB local, 159 kB current, 1.94M allocations

@@ -1,0 +1,146 @@
+╮ [2mprovekit_cli::cmd::verify::[22mrun [2mstart:[22m 39.2 kB[2m current, [22m26.0[2m allocations[22m
+╮ [2mprovekit_common::file::io::[22mread path="<repo>/results/prove/20261214T0513Z/core-pk/core.pkv" [2mstart:[22m 156 kB[2m current, [22m231[2m allocations[22m
+├─╮ [2mprovekit_common::file::io::bin::[22mread_bin path="<repo>/results/prove/20261214T0513Z/core-pk/core.pkv" format=[80, 114, 118, 75, 105, 116, 86, 114] major=4 minor=0 size=28031 [2mstart:[22m 170 kB[2m current, [22m260[2m allocations[22m
+╮ [2mprovekit_common::file::io::[22mread path="<repo>/results/prove/20261214T0513Z/core-pk/core.1.np" [2mstart:[22m 170 kB[2m current, [22m267[2m allocations[22m
+├─╮ [2mprovekit_common::file::io::bin::[22mread_bin path="<repo>/results/prove/20261214T0513Z/core-pk/core.1.np" format=[78, 80, 83, 80, 114, 111, 111, 102] major=3 minor=0 size=88617 [2mstart:[22m 180 kB[2m current, [22m288[2m allocations[22m
+├─╯ 640 μs[2m duration, [22m855 kB[2m peak memory, [22m695 kB[2m local, [22m682 kB[2m current, [22m265[2m allocations[22m
+╯ [2mread: [22m691 μs[2m duration, [22m855 kB[2m peak memory, [22m700 kB[2m local, [22m681 kB[2m current, [22m280[2m allocations[22m
+├─╯ 746 μs[2m duration, [22m855 kB[2m peak memory, [22m677 kB[2m local, [22m564 kB[2m current, [22m241[2m allocations[22m
+╯ [2mread: [22m820 μs[2m duration, [22m855 kB[2m peak memory, [22m686 kB[2m local, [22m564 kB[2m current, [22m262[2m allocations[22m
+├─╮ [2mprovekit_backend_bn254::verify::[22mverify [2mstart:[22m 563 kB[2m current, [22m518[2m allocations[22m
+│ ├─╮ [2mprovekit_verifier::whir_r1cs::[22mverify_with_session [2mstart:[22m 571 kB[2m current, [22m621[2m allocations[22m
+│ │ ├─╮ [2mwhir::protocols::zook::commit::[22mzook::receive_commitment vector_size=8192 num_rounds=2 [2mstart:[22m 660 kB[2m current, [22m746[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×8192/16 rate 2⁻7.94 samples 19 in-domain [2mstart:[22m 661 kB[2m current, [22m755[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(131072 x 16) [2mstart:[22m 661 kB[2m current, [22m764[2m allocations[22m
+│ │ │ │ ├─╯ 5.59 μs[2m duration, [22m661 kB[2m peak memory, [22m614 B[2m local, [22m661 kB[2m current, [22m9.00[2m allocations[22m
+│ │ │ ├─╯ [2mreceive_commitment: [22m15.8 μs[2m duration, [22m661 kB[2m peak memory, [22m1.13 kB[2m local, [22m661 kB[2m current, [22m22.0[2m allocations[22m
+│ │ ├─╯ [2mzook::receive_commitment: [22m31.9 μs[2m duration, [22m661 kB[2m peak memory, [22m1.53 kB[2m local, [22m661 kB[2m current, [22m31.0[2m allocations[22m
+│ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment_with_ood self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain [2mstart:[22m 661 kB[2m current, [22m779[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain [2mstart:[22m 661 kB[2m current, [22m788[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(4096 x 16) [2mstart:[22m 661 kB[2m current, [22m795[2m allocations[22m
+│ │ │ │ ├─╯ 3.45 μs[2m duration, [22m661 kB[2m peak memory, [22m466 B[2m local, [22m661 kB[2m current, [22m7.00[2m allocations[22m
+│ │ │ ├─╯ [2mreceive_commitment: [22m10.8 μs[2m duration, [22m661 kB[2m peak memory, [22m770 B[2m local, [22m661 kB[2m current, [22m18.0[2m allocations[22m
+│ │ ├─╯ [2mreceive_commitment_with_ood: [22m43.8 μs[2m duration, [22m661 kB[2m peak memory, [22m1.07 kB[2m local, [22m661 kB[2m current, [22m36.0[2m allocations[22m
+╮ [2mprovekit_common::utils::sumcheck::[22mtranspose_r1cs_matrices [2mstart:[22m 665 kB[2m current, [22m815[2m allocations[22m
+╮ [2mprovekit_verifier::whir_r1cs::[22mrun_sumcheck_verifier [2mstart:[22m 886 kB[2m current, [22m826[2m allocations[22m
+╯ 117 μs[2m duration, [22m1.01 MB[2m peak memory, [22m128 kB[2m local, [22m1.01 MB[2m current, [22m139[2m allocations[22m
+╯ 1.97 ms[2m duration, [22m1.18 MB[2m peak memory, [22m514 kB[2m local, [22m938 kB[2m current, [22m158[2m allocations[22m
+│ │ ├─╮ [2mprovekit_common::utils::sumcheck::[22mmultiply_transposed_by_eq_alpha [2mstart:[22m 938 kB[2m current, [22m977[2m allocations[22m
+│ │ │ ├─╮ [2mprovekit_common::utils::sumcheck::[22mcalculate_evaluations_over_boolean_hypercube_for_eq [2mstart:[22m 938 kB[2m current, [22m981[2m allocations[22m
+│ │ │ ├─╯ 30.6 μs[2m duration, [22m963 kB[2m peak memory, [22m25.6 kB[2m local, [22m963 kB[2m current, [22m5.00[2m allocations[22m
+│ │ ├─╯ [2mmultiply_transposed_by_eq_alpha: [22m398 μs[2m duration, [22m1.04 MB[2m peak memory, [22m103 kB[2m local, [22m1.02 MB[2m current, [22m13.0[2m allocations[22m
+│ │ ├─╮ [2mwhir::protocols::zook::verifier::[22mzook::verify vector_size=8192 num_rounds=2 num_claims=4 [2mstart:[22m 1.09 MB[2m current, [22m1.01k[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::zook::verifier::[22mzook::verify_round msg_len=512 [2mstart:[22m 1.09 MB[2m current, [22m1.02k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::receive_commitment num_masks=4 [2mstart:[22m 1.09 MB[2m current, [22m1.03k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.04k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(64 x 8) [2mstart:[22m 1.10 MB[2m current, [22m1.04k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 4.54 μs[2m duration, [22m1.10 MB[2m peak memory, [22m614 B[2m local, [22m1.10 MB[2m current, [22m8.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m13.0 μs[2m duration, [22m1.10 MB[2m peak memory, [22m1.07 kB[2m local, [22m1.10 MB[2m current, [22m20.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::receive_commitment: [22m19.4 μs[2m duration, [22m1.10 MB[2m peak memory, [22m1.31 kB[2m local, [22m1.10 MB[2m current, [22m27.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 1.09 MB[2m current, [22m1.05k[2m allocations[22m
+│ │ │ │ ├─╯ 29.9 μs[2m duration, [22m1.10 MB[2m peak memory, [22m400 B[2m local, [22m1.09 MB[2m current, [22m34.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::receive_commitment num_masks=1 [2mstart:[22m 1.10 MB[2m current, [22m1.09k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.10k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(512 x 2) [2mstart:[22m 1.10 MB[2m current, [22m1.11k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 4.19 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m17.5 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::receive_commitment: [22m23.8 μs[2m duration, [22m1.10 MB[2m peak memory, [22m1.02 kB[2m local, [22m1.10 MB[2m current, [22m25.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::code_switch::[22mverify_for_implicit [2mstart:[22m 1.10 MB[2m current, [22m1.12k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×512/16 rate 2⁻8.30 samples 18 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.13k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(16384 x 16) [2mstart:[22m 1.10 MB[2m current, [22m1.14k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 3.04 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m9.41 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 1×8192/16 rate 2⁻7.94 samples 19 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.15k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(131072 x 16) num_indices=19 [2mstart:[22m 1.12 MB[2m current, [22m1.18k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 143 μs[2m duration, [22m1.12 MB[2m peak memory, [22m5.00 kB[2m local, [22m1.12 MB[2m current, [22m245[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m207 μs[2m duration, [22m1.13 MB[2m peak memory, [22m36.9 kB[2m local, [22m1.11 MB[2m current, [22m272[2m allocations[22m
+│ │ │ │ ├─╯ [2mverify_for_implicit: [22m604 μs[2m duration, [22m1.13 MB[2m peak memory, [22m37.7 kB[2m local, [22m1.10 MB[2m current, [22m310[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::verify num_masks=4 vector_size=4 with_discharge=true [2mstart:[22m 1.10 MB[2m current, [22m1.45k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.51k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(64 x 8) num_indices=30 [2mstart:[22m 1.12 MB[2m current, [22m1.53k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 48.3 μs[2m duration, [22m1.12 MB[2m peak memory, [22m6.84 kB[2m local, [22m1.12 MB[2m current, [22m50.0[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m103 μs[2m duration, [22m1.13 MB[2m peak memory, [22m25.1 kB[2m local, [22m1.11 MB[2m current, [22m74.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::verify: [22m150 μs[2m duration, [22m1.13 MB[2m peak memory, [22m26.3 kB[2m local, [22m1.10 MB[2m current, [22m141[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::verify num_masks=1 vector_size=32 with_discharge=true [2mstart:[22m 1.10 MB[2m current, [22m1.59k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.68k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(512 x 2) num_indices=36 [2mstart:[22m 1.11 MB[2m current, [22m1.70k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 86.9 μs[2m duration, [22m1.12 MB[2m peak memory, [22m9.18 kB[2m local, [22m1.11 MB[2m current, [22m138[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m147 μs[2m duration, [22m1.12 MB[2m peak memory, [22m15.5 kB[2m local, [22m1.11 MB[2m current, [22m161[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::verify: [22m201 μs[2m duration, [22m1.12 MB[2m peak memory, [22m16.9 kB[2m local, [22m1.10 MB[2m current, [22m248[2m allocations[22m
+│ │ │ ├─╯ [2mzook::verify_round: [22m1.09 ms[2m duration, [22m1.13 MB[2m peak memory, [22m38.5 kB[2m local, [22m1.10 MB[2m current, [22m816[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::zook::verifier::[22mzook::verify_round msg_len=32 [2mstart:[22m 1.10 MB[2m current, [22m1.84k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::receive_commitment num_masks=4 [2mstart:[22m 1.10 MB[2m current, [22m1.84k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.85k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(64 x 8) [2mstart:[22m 1.10 MB[2m current, [22m1.86k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 4.43 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m11.9 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::receive_commitment: [22m17.9 μs[2m duration, [22m1.10 MB[2m peak memory, [22m1.02 kB[2m local, [22m1.10 MB[2m current, [22m25.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 1.10 MB[2m current, [22m1.87k[2m allocations[22m
+│ │ │ │ ├─╯ 30.6 μs[2m duration, [22m1.10 MB[2m peak memory, [22m400 B[2m local, [22m1.10 MB[2m current, [22m34.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::receive_commitment num_masks=1 [2mstart:[22m 1.10 MB[2m current, [22m1.91k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.92k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(512 x 2) [2mstart:[22m 1.10 MB[2m current, [22m1.92k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 3.93 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m11.2 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::receive_commitment: [22m17.6 μs[2m duration, [22m1.10 MB[2m peak memory, [22m1.02 kB[2m local, [22m1.10 MB[2m current, [22m25.0[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::code_switch::[22mverify_for_implicit [2mstart:[22m 1.10 MB[2m current, [22m1.93k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×32/1 rate 2⁻8.30 samples 18 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.94k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(16384 x 1) [2mstart:[22m 1.10 MB[2m current, [22m1.95k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 8.66 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mreceive_commitment: [22m15.2 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 1×512/16 rate 2⁻8.30 samples 18 in-domain [2mstart:[22m 1.10 MB[2m current, [22m1.97k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(16384 x 16) num_indices=18 [2mstart:[22m 1.12 MB[2m current, [22m1.99k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 108 μs[2m duration, [22m1.12 MB[2m peak memory, [22m4.97 kB[2m local, [22m1.12 MB[2m current, [22m179[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m162 μs[2m duration, [22m1.13 MB[2m peak memory, [22m35.8 kB[2m local, [22m1.11 MB[2m current, [22m204[2m allocations[22m
+│ │ │ │ ├─╯ [2mverify_for_implicit: [22m695 μs[2m duration, [22m1.13 MB[2m peak memory, [22m36.6 kB[2m local, [22m1.10 MB[2m current, [22m242[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::verify num_masks=4 vector_size=4 with_discharge=true [2mstart:[22m 1.10 MB[2m current, [22m2.19k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 8×4/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.10 MB[2m current, [22m2.25k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(64 x 8) num_indices=32 [2mstart:[22m 1.12 MB[2m current, [22m2.27k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 47.6 μs[2m duration, [22m1.13 MB[2m peak memory, [22m7.19 kB[2m local, [22m1.12 MB[2m current, [22m48.0[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m107 μs[2m duration, [22m1.13 MB[2m peak memory, [22m26.2 kB[2m local, [22m1.11 MB[2m current, [22m72.0[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::verify: [22m150 μs[2m duration, [22m1.13 MB[2m peak memory, [22m27.4 kB[2m local, [22m1.10 MB[2m current, [22m139[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::mask_proximity::[22mmask_proximity::verify num_masks=1 vector_size=32 with_discharge=true [2mstart:[22m 1.10 MB[2m current, [22m2.33k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 2×32/1 rate 2⁻4.00 samples 38 in-domain [2mstart:[22m 1.11 MB[2m current, [22m2.42k[2m allocations[22m
+│ │ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(512 x 2) num_indices=36 [2mstart:[22m 1.11 MB[2m current, [22m2.44k[2m allocations[22m
+│ │ │ │ │ │ ├─╯ 79.9 μs[2m duration, [22m1.12 MB[2m peak memory, [22m9.18 kB[2m local, [22m1.11 MB[2m current, [22m137[2m allocations[22m
+│ │ │ │ │ ├─╯ [2mverify: [22m143 μs[2m duration, [22m1.12 MB[2m peak memory, [22m15.5 kB[2m local, [22m1.11 MB[2m current, [22m160[2m allocations[22m
+│ │ │ │ ├─╯ [2mmask_proximity::verify: [22m197 μs[2m duration, [22m1.12 MB[2m peak memory, [22m16.9 kB[2m local, [22m1.10 MB[2m current, [22m247[2m allocations[22m
+│ │ │ ├─╯ [2mzook::verify_round: [22m1.17 ms[2m duration, [22m1.13 MB[2m peak memory, [22m37.1 kB[2m local, [22m1.10 MB[2m current, [22m738[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×32/1 rate 2⁻8.30 samples 18 in-domain [2mstart:[22m 1.10 MB[2m current, [22m2.58k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(16384 x 1) [2mstart:[22m 1.10 MB[2m current, [22m2.59k[2m allocations[22m
+│ │ │ │ ├─╯ 4.75 μs[2m duration, [22m1.10 MB[2m peak memory, [22m466 B[2m local, [22m1.10 MB[2m current, [22m7.00[2m allocations[22m
+│ │ │ ├─╯ [2mreceive_commitment: [22m23.2 μs[2m duration, [22m1.10 MB[2m peak memory, [22m770 B[2m local, [22m1.10 MB[2m current, [22m18.0[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 1×32/1 rate 2⁻8.30 samples 18 in-domain [2mstart:[22m 1.10 MB[2m current, [22m2.72k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(16384 x 1) num_indices=18 [2mstart:[22m 1.11 MB[2m current, [22m2.74k[2m allocations[22m
+│ │ │ │ ├─╯ 98.0 μs[2m duration, [22m1.11 MB[2m peak memory, [22m4.73 kB[2m local, [22m1.11 MB[2m current, [22m194[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(16384 x 1) num_indices=18 [2mstart:[22m 1.11 MB[2m current, [22m2.94k[2m allocations[22m
+│ │ │ │ ├─╯ 112 μs[2m duration, [22m1.11 MB[2m peak memory, [22m4.73 kB[2m local, [22m1.11 MB[2m current, [22m194[2m allocations[22m
+│ │ │ ├─╯ [2mverify: [22m265 μs[2m duration, [22m1.11 MB[2m peak memory, [22m7.48 kB[2m local, [22m1.10 MB[2m current, [22m418[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 1.10 MB[2m current, [22m3.13k[2m allocations[22m
+│ │ │ ├─╯ 31.4 μs[2m duration, [22m1.10 MB[2m peak memory, [22m432 B[2m local, [22m1.10 MB[2m current, [22m36.0[2m allocations[22m
+│ │ ├─╯ [2mzook::verify: [22m2.69 ms[2m duration, [22m1.13 MB[2m peak memory, [22m40.7 kB[2m local, [22m1.09 MB[2m current, [22m2.16k[2m allocations[22m
+│ │ ├─╮ [2mwhir::protocols::whir::verifier::[22mwhir::verify [2mstart:[22m 940 kB[2m current, [22m3.17k[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 940 kB[2m current, [22m3.18k[2m allocations[22m
+│ │ │ ├─╯ 24.9 μs[2m duration, [22m940 kB[2m peak memory, [22m400 B[2m local, [22m940 kB[2m current, [22m30.0[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment_with_ood self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain [2mstart:[22m 941 kB[2m current, [22m3.22k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mreceive_commitment self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain [2mstart:[22m 941 kB[2m current, [22m3.23k[2m allocations[22m
+│ │ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mreceive_commitment self=MatrixCommit(2048 x 16) [2mstart:[22m 941 kB[2m current, [22m3.24k[2m allocations[22m
+│ │ │ │ │ ├─╯ 4.30 μs[2m duration, [22m941 kB[2m peak memory, [22m466 B[2m local, [22m941 kB[2m current, [22m7.00[2m allocations[22m
+│ │ │ │ ├─╯ [2mreceive_commitment: [22m11.6 μs[2m duration, [22m941 kB[2m peak memory, [22m770 B[2m local, [22m941 kB[2m current, [22m18.0[2m allocations[22m
+│ │ │ ├─╯ [2mreceive_commitment_with_ood: [22m24.6 μs[2m duration, [22m941 kB[2m peak memory, [22m1.07 kB[2m local, [22m941 kB[2m current, [22m36.0[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 1×256/16 rate 2⁻8.00 samples 19 in-domain [2mstart:[22m 941 kB[2m current, [22m3.26k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(4096 x 16) num_indices=19 [2mstart:[22m 961 kB[2m current, [22m3.28k[2m allocations[22m
+│ │ │ │ ├─╯ 110 μs[2m duration, [22m966 kB[2m peak memory, [22m5.00 kB[2m local, [22m961 kB[2m current, [22m159[2m allocations[22m
+│ │ │ ├─╯ [2mverify: [22m156 μs[2m duration, [22m966 kB[2m peak memory, [22m25.5 kB[2m local, [22m951 kB[2m current, [22m181[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 953 kB[2m current, [22m3.45k[2m allocations[22m
+│ │ │ ├─╯ 36.9 μs[2m duration, [22m953 kB[2m peak memory, [22m400 B[2m local, [22m953 kB[2m current, [22m30.0[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::irs_commit::[22mverify self=size 1×16/16 rate 2⁻11.00 samples 14 in-domain [2mstart:[22m 942 kB[2m current, [22m3.49k[2m allocations[22m
+│ │ │ │ ├─╮ [2mwhir::protocols::matrix_commit::[22mverify self=MatrixCommit(2048 x 16) num_indices=14 [2mstart:[22m 958 kB[2m current, [22m3.51k[2m allocations[22m
+│ │ │ │ ├─╯ 74.8 μs[2m duration, [22m962 kB[2m peak memory, [22m4.84 kB[2m local, [22m958 kB[2m current, [22m120[2m allocations[22m
+│ │ │ ├─╯ [2mverify: [22m122 μs[2m duration, [22m965 kB[2m peak memory, [22m23.4 kB[2m local, [22m950 kB[2m current, [22m144[2m allocations[22m
+│ │ │ ├─╮ [2mwhir::protocols::sumcheck::[22mverify [2mstart:[22m 950 kB[2m current, [22m3.63k[2m allocations[22m
+│ │ │ ├─╯ 3.09 μs[2m duration, [22m950 kB[2m peak memory, [22m280 B[2m local, [22m950 kB[2m current, [22m5.00[2m allocations[22m
+│ │ ├─╯ [2mwhir::verify: [22m4.33 ms[2m duration, [22m966 kB[2m peak memory, [22m26.4 kB[2m local, [22m940 kB[2m current, [22m466[2m allocations[22m
+│ ├─╯ [2mverify_with_session: [22m10.4 ms[2m duration, [22m1.18 MB[2m peak memory, [22m608 kB[2m local, [22m582 kB[2m current, [22m3.02k[2m allocations[22m
+├─╯ [2mverify: [22m10.5 ms[2m duration, [22m1.18 MB[2m peak memory, [22m616 kB[2m local, [22m576 kB[2m current, [22m3.12k[2m allocations[22m
+╯ [2mrun: [22m20.8 ms[2m duration, [22m1.18 MB[2m peak memory, [22m1.14 MB[2m local, [22m187 kB[2m current, [22m3.62k[2m allocations[22m

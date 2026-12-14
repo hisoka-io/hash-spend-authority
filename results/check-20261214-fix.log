@@ -1,0 +1,45 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+gen.py: wrote 26 Prover.toml files and expected.json
+OK core: 2 values
+OK prf_p2: 2 values
+OK prf_k: 2 values
+OK prf_k_nr: 2 values
+OK wots_p2: 2 values
+OK wots_k: 2 values
+OK xmss_p2_h10: 2 values
+OK xmss_p2_h20: 2 values
+OK xmss_k_h10: 2 values
+OK xmss_k_h20: 2 values
+OK kf32: 32 values
+OK kf64: 32 values
+OK kf96: 32 values
+OK kf2208: 32 values
+OK kf32_nr: 32 values
+OK kf64_nr: 32 values
+OK kf96_nr: 32 values
+OK kf2208_nr: 32 values
+OK p2step: 1 values
+OK chains1_k: 32 values
+OK chains4_k: 128 values
+OK chains1_k_nr: 32 values
+OK chains4_k_nr: 128 values
+OK wots_k key 2^20-1 executes
+OK wots_k key 2^20 refused
+[PASS] test_wotsKeccak_matches_reference() (gas: 3326715)
+  GAS wots_keccak 98243
+[PASS] test_wotsKeccak_rejects_flipped_digest() (gas: 3323652)
+[PASS] test_wotsPoseidon2_matches_reference() (gas: 21353113)
+  GAS wots_poseidon2 18112526
+[PASS] test_wotsPoseidon2_rejects_flipped_msg() (gas: 21349947)
+[PASS] test_xmssKeccak_matches_reference() (gas: 4847206)
+  GAS xmss_keccak_h10 101304
+  GAS xmss_keccak_h20 104304
+[PASS] test_xmssPoseidon2_matches_reference() (gas: 41887625)
+  GAS xmss_poseidon2_h10 18442731
+  GAS xmss_poseidon2_h20 18772877
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 117.77ms (245.45ms CPU time)
+check: ok

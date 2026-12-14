@@ -1,0 +1,1348 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index cb5c989..34e0ef4 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -7151 +7150,0 @@ version = "0.1.0"
+-source = "git+https://github.com/worldfnd/whir.git?rev=d2b16529d0a4fad4f53d088281e9062898d35f5b#d2b16529d0a4fad4f53d088281e9062898d35f5b"
+diff --git a/Cargo.toml b/Cargo.toml
+index d3bea69..ebefd28 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -219,0 +220,3 @@ whir = { git = "https://github.com/worldfnd/whir.git", rev = "d2b16529d0a4fad4f5
++
++[patch."https://github.com/worldfnd/whir.git"]
++whir = { path = "../whir" }
+diff --git a/provekit/backend/bn254/src/prove.rs b/provekit/backend/bn254/src/prove.rs
+index f1d7b97..f96c683 100644
+--- a/provekit/backend/bn254/src/prove.rs
++++ b/provekit/backend/bn254/src/prove.rs
+@@ -154,0 +155,11 @@ fn prove_noir_inner(
++    // Lab knob PK_FORGE_PI=<k>: bind the transcript (and the exported statement) to public input k plus one while
++    // the witness keeps the true value; only the public-input binding can then reject.
++    let public_inputs = match std::env::var("PK_FORGE_PI").ok().and_then(|v| v.parse::<usize>().ok()) {
++        Some(k) => {
++            let mut v = public_inputs.0.clone();
++            v[k] += FieldElement::from(1u64);
++            eprintln!("FORGE_PI input {k}");
++            PublicInputs::from_vec(v)
++        }
++        None => public_inputs,
++    };
+@@ -240,0 +252,6 @@ fn prove_noir_inner(
++        // Lab knob PK_FORGE_SPARTAN=<j>: second-block witness j plus one after solving (an unsatisfying witness).
++        if let Some(j) = std::env::var("PK_FORGE_SPARTAN").ok().and_then(|v| v.parse::<usize>().ok()) {
++            let i = prover.whir_for_witness.w1_size + j;
++            witness[i] = witness[i].map(|v| v + FieldElement::from(1u64));
++            eprintln!("FORGE_SPARTAN witness {i}");
++        }
+diff --git a/provekit/backend/bn254/src/solver/witness_builder.rs b/provekit/backend/bn254/src/solver/witness_builder.rs
+index befbbd3..4bb2cc2 100644
+--- a/provekit/backend/bn254/src/solver/witness_builder.rs
++++ b/provekit/backend/bn254/src/solver/witness_builder.rs
+@@ -172,0 +173 @@ impl WitnessBuilderSolver for WitnessBuilder {
++                let challenge = if whir::transcript::lab_forge("challenge_col") { challenge + FieldElement::from(1u64) } else { challenge };
+diff --git a/provekit/backend/bn254/src/transcript_sponge.rs b/provekit/backend/bn254/src/transcript_sponge.rs
+index b32d63e..6f7f79f 100644
+--- a/provekit/backend/bn254/src/transcript_sponge.rs
++++ b/provekit/backend/bn254/src/transcript_sponge.rs
+@@ -22 +22,3 @@ pub enum TranscriptSponge {
+-    Keccak(instantiations::Keccak),
++    /// EVM transcript: spongefish's digest bridge over Keccak-256, so every absorb and squeeze replays with the
++    /// KECCAK256 opcode (the stock Keccak variant is a raw Keccak-f[1600] duplex the EVM cannot reach).
++    Keccak(instantiations::Hash<sha3::Keccak256>),
+@@ -69,0 +72,3 @@ impl DuplexSpongeInterface for TranscriptSponge {
++                if std::env::var("PK_TRACE").is_ok() {
++                    eprintln!("TRACE absorb {}", input.iter().map(|b| format!("{b:02x}")).collect::<String>());
++                }
+@@ -91,0 +97,3 @@ impl DuplexSpongeInterface for TranscriptSponge {
++                if std::env::var("PK_TRACE").is_ok() {
++                    eprintln!("TRACE squeeze {}", output.iter().map(|b| format!("{b:02x}")).collect::<String>());
++                }
+@@ -111,0 +120,3 @@ impl DuplexSpongeInterface for TranscriptSponge {
++                if std::env::var("PK_TRACE").is_ok() {
++                    eprintln!("TRACE ratchet");
++                }
+diff --git a/provekit/backend/bn254/src/witness/scheduling/mod.rs b/provekit/backend/bn254/src/witness/scheduling/mod.rs
+index 28d80c1..eb57087 100644
+--- a/provekit/backend/bn254/src/witness/scheduling/mod.rs
++++ b/provekit/backend/bn254/src/witness/scheduling/mod.rs
+@@ -6,0 +7 @@ mod dependency;
++pub mod relayout;
+diff --git a/provekit/backend/bn254/src/witness/scheduling/relayout.rs b/provekit/backend/bn254/src/witness/scheduling/relayout.rs
+new file mode 100644
+index 0000000..b982876
+--- /dev/null
++++ b/provekit/backend/bn254/src/witness/scheduling/relayout.rs
+@@ -0,0 +1,670 @@
++//! Template relayout: a row and second-block column permutation of the R1CS that gives every instance of the most
++//! repeated gadget an aligned slot (rows `k * row_slot + i`, columns `w1 + k * col_slot + q`), so a verifier can
++//! evaluate the gadget's matrix entries once and factor the instance index out of the eq tables.
++//!
++//! The pass is a bijection on rows and on the committed second-block columns `[w1, num_real)`; the first block,
++//! the constant column and the virtual columns keep their indices. It changes the R1CS (and so its hash and the
++//! protocol id) but no dimension: the proof size and the WHIR parameters stay as they were.
++//!
++//! Gadget instances are found by row signature: the sorted `(matrix, value)` list of a row. A signature shared by
++//! exactly `n` rows marks one template row, its `k`-th row (in row order) belongs to instance `k`. Every instance
++//! must reproduce instance 0 entry for entry in slot coordinates, or the pass refuses.
++
++use {
++    super::WitnessIndexRemapper,
++    provekit_common::{SparseMatrix, R1CS},
++    std::collections::{HashMap, HashSet},
++};
++
++pub struct Relayout {
++    pub row_of:    Vec<usize>,
++    pub col_remap: WitnessIndexRemapper,
++    pub instances: usize,
++    pub rows_per:  usize,
++    pub row_slot:  usize,
++    pub col_slot:  usize,
++    pub templated: usize,
++    /// Rows joined to every first-tier instance because all their columns are that instance's own (or column 0).
++    pub attached:  usize,
++    pub tier2:     Option<Tier2>,
++}
++
++/// Second tier: `instances` copies of a gadget found by row period in the first block, at rows
++/// `row_base + k * row_slot + j` and first-block columns `col_base + k * col_slot + q`.
++pub struct Tier2 {
++    pub instances: usize,
++    pub rows_per:  usize,
++    pub row_slot:  usize,
++    pub col_slot:  usize,
++    pub row_base:  usize,
++    pub col_base:  usize,
++    pub templated: usize,
++}
++
++type Entry = (u8, usize, usize); // (matrix, interned value, column)
++
++fn row_entries(r1cs: &R1CS<crate::FieldElement>, row: usize) -> Vec<Entry> {
++    let mut e: Vec<Entry> = Vec::new();
++    for (t, m) in [&r1cs.a, &r1cs.b, &r1cs.c].into_iter().enumerate() {
++        for (c, v) in m.iter_row(row) {
++            e.push((t as u8, v.index(), c));
++        }
++    }
++    e.sort_unstable_by_key(|&(t, v, c)| (t, v, c));
++    e
++}
++
++/// Computes the relayout for `r1cs` whose first block holds `w1_size` columns and whose real columns end at
++/// `num_real` (virtual columns follow). `instances` = None picks the group size covering the most entries among
++/// groups of at least 8 rows.
++pub fn plan(
++    r1cs: &R1CS<crate::FieldElement>,
++    w1_size: usize,
++    w1_fixed: usize,
++    num_real: usize,
++    num_total: usize,
++    instances: Option<usize>,
++    attach: bool,
++    tier2: Option<(usize, usize, usize)>,
++    blocks: &[Vec<usize>],
++) -> Result<Relayout, String> {
++    // Multi-output builders write contiguous index ranges: such a block moves as a unit, in order.
++    let mut block_of: HashMap<usize, usize> = HashMap::new();
++    for (b, cols) in blocks.iter().enumerate() {
++        if cols.windows(2).any(|w| w[1] != w[0] + 1) {
++            return Err(format!("relayout: builder output block {b} is not contiguous"));
++        }
++        for &c in cols {
++            block_of.insert(c, b);
++        }
++    }
++    let nrows = r1cs.num_constraints();
++    let rows: Vec<Vec<Entry>> = (0..nrows).map(|r| row_entries(r1cs, r)).collect();
++
++    let mut groups: HashMap<Vec<(u8, usize)>, Vec<usize>> = HashMap::new();
++    let mut order: Vec<Vec<(u8, usize)>> = Vec::new();
++    for (r, e) in rows.iter().enumerate() {
++        if e.is_empty() {
++            continue;
++        }
++        let sig: Vec<(u8, usize)> = e.iter().map(|&(t, v, _)| (t, v)).collect();
++        let g = groups.entry(sig.clone()).or_default();
++        if g.is_empty() {
++            order.push(sig);
++        }
++        g.push(r);
++    }
++    let n = match instances {
++        Some(n) => n,
++        None => {
++            let mut cover: HashMap<usize, usize> = HashMap::new();
++            for (sig, rs) in &groups {
++                if rs.len() >= 8 {
++                    *cover.entry(rs.len()).or_default() += rs.len() * sig.len();
++                }
++            }
++            cover
++                .into_iter()
++                .max_by_key(|&(len, c)| (c, len))
++                .map(|(len, _)| len)
++                .ok_or("relayout: no signature repeats 8 or more times")?
++        }
++    };
++    // Template rows: the signatures shared by exactly n rows. A signature is dropped (its rows stay in the residual)
++    // when any instance's row reads a column other than column 0 that the instance cannot own in the second block
++    // (a first-block or virtual column, or a column several instances read), or when an instance differs from
++    // instance 0 in slot coordinates. Dropping rows changes ownership, so this runs to a fixpoint. On a circuit
++    // where nothing is dropped the result equals the single-pass layout.
++    let mut sigs: Vec<&Vec<(u8, usize)>> = order.iter().filter(|s| groups[*s].len() == n).collect();
++    // Instances whose own columns are not all in the second block (a gadget whose witnesses the scheduler put in the
++    // first block) leave the first tier; their rows stay for the second tier or the residual.
++    let n = {
++        let mut use1: HashMap<usize, HashSet<usize>> = HashMap::new();
++        for s in &sigs {
++            for (k, &r) in groups[*s].iter().enumerate() {
++                for &(_, _, c) in &rows[r] {
++                    use1.entry(c).or_default().insert(k);
++                }
++            }
++        }
++        let keep: Vec<usize> = (0..n)
++            .filter(|&k| {
++                sigs.iter().all(|s| {
++                    rows[groups[*s][k]].iter().all(|&(_, _, c)| {
++                        c == 0 || use1[&c].len() > 1 || (c >= w1_size && c < num_real)
++                    })
++                })
++            })
++            .collect();
++        if keep.len() < n {
++            eprintln!("RELAYOUT first tier keeps {} of {n} instances (the others own first-block columns)", keep.len());
++            if keep.len() < 2 {
++                return Err(format!("relayout: {} of {n} instances own only second-block columns", keep.len()));
++            }
++            for s in &sigs {
++                let g = groups.get_mut(*s).ok_or("relayout: signature group missing")?;
++                let all = std::mem::take(g);
++                *g = keep.iter().map(|&k| all[k]).collect();
++            }
++        }
++        keep.len()
++    };
++    let mut dropped_sigs = 0usize;
++    let (inst_of_row, owned, mut templated) = loop {
++        if sigs.is_empty() {
++            return Err(format!("relayout: no signature repeats exactly {n} times with sloted columns"));
++        }
++        let mut inst_of_row: HashMap<usize, (usize, usize)> = HashMap::new();
++        for (i, s) in sigs.iter().enumerate() {
++            for (k, &r) in groups[*s].iter().enumerate() {
++                inst_of_row.insert(r, (k, i));
++            }
++        }
++        let mut col_insts: HashMap<usize, HashSet<usize>> = HashMap::new();
++        for (&r, &(k, _)) in &inst_of_row {
++            for &(_, _, c) in &rows[r] {
++                col_insts.entry(c).or_default().insert(k);
++            }
++        }
++        let shared: HashSet<usize> = col_insts.iter().filter(|(_, ks)| ks.len() > 1).map(|(&c, _)| c).collect();
++        let mut owned: Vec<HashMap<usize, usize>> = vec![HashMap::new(); n];
++        for k in 0..n {
++            for s in &sigs {
++                for &(_, _, c) in &rows[groups[*s][k]] {
++                    if !shared.contains(&c) {
++                        let q = owned[k].len();
++                        owned[k].entry(c).or_insert(q);
++                    }
++                }
++            }
++        }
++        let slot = |k: usize, e: &Entry| -> (u8, usize, isize) {
++            let (t, v, c) = *e;
++            match owned[k].get(&c) {
++                Some(&q) => (t, v, q as isize),
++                None => (t, v, -1 - c as isize),
++            }
++        };
++        let mut bad: HashSet<usize> = HashSet::new();
++        let mut templated = 0usize;
++        for (i, s) in sigs.iter().enumerate() {
++            let rs = &groups[*s];
++            let t0: Vec<_> = rows[rs[0]].iter().map(|e| slot(0, e)).collect();
++            for (k, &r) in rs.iter().enumerate() {
++                let outside = rows[r].iter().any(|&(_, _, c)| c != 0 && (shared.contains(&c) || c < w1_size || c >= num_real));
++                let tk: Vec<_> = rows[r].iter().map(|e| slot(k, e)).collect();
++                if outside || tk != t0 {
++                    bad.insert(i);
++                    break;
++                }
++                templated += tk.len();
++            }
++        }
++        if bad.is_empty() {
++            break (inst_of_row, owned, templated);
++        }
++        dropped_sigs += bad.len();
++        let mut i = 0usize;
++        sigs.retain(|_| {
++            let keep = !bad.contains(&i);
++            i += 1;
++            keep
++        });
++    };
++    if dropped_sigs > 0 {
++        eprintln!("RELAYOUT dropped {dropped_sigs} template rows that read a column outside the instance slot");
++    }
++    let slot = |k: usize, e: &Entry| -> (u8, usize, isize) {
++        let (t, v, c) = *e;
++        match owned[k].get(&c) {
++            Some(&q) => (t, v, q as isize),
++            None => (t, v, -1 - c as isize),
++        }
++    };
++    let rows_per = sigs.len();
++    let row_slot = rows_per.next_power_of_two();
++    let col_slot = owned.iter().map(HashMap::len).max().unwrap_or(1).next_power_of_two();
++
++    // Attached rows: every column is column 0 or owned by one instance k; keep the rows every instance has, in
++    // slot coordinates, placed after the template rows of the instance's row slot.
++    let mut owner: HashMap<usize, usize> = HashMap::new();
++    for (k, o) in owned.iter().enumerate() {
++        for &c in o.keys() {
++            owner.insert(c, k);
++        }
++    }
++    let mut placed: HashMap<usize, usize> = HashMap::new(); // original row -> new row
++    let mut attached = 0usize;
++    if attach {
++        let mut per: Vec<Vec<(Vec<(u8, usize, isize)>, usize)>> = vec![Vec::new(); n];
++        for r in 0..nrows {
++            if inst_of_row.contains_key(&r) || rows[r].is_empty() {
++                continue;
++            }
++            let mut k_of: Option<usize> = None;
++            let mut ok = true;
++            for &(_, _, c) in &rows[r] {
++                if c == 0 {
++                    continue;
++                }
++                match owner.get(&c) {
++                    Some(&k) if k_of.map_or(true, |x| x == k) => k_of = Some(k),
++                    _ => {
++                        ok = false;
++                        break;
++                    }
++                }
++            }
++            let Some(k) = k_of.filter(|_| ok) else { continue };
++            let mut key: Vec<_> = rows[r].iter().map(|e| slot(k, e)).collect();
++            key.sort_unstable();
++            per[k].push((key, r));
++        }
++        let mut common: HashMap<Vec<(u8, usize, isize)>, usize> = HashMap::new();
++        for (key, _) in &per[0] {
++            *common.entry(key.clone()).or_default() += 1;
++        }
++        for p in &per[1..] {
++            let mut cnt: HashMap<&Vec<(u8, usize, isize)>, usize> = HashMap::new();
++            for (key, _) in p {
++                *cnt.entry(key).or_default() += 1;
++            }
++            for (key, c) in common.iter_mut() {
++                *c = (*c).min(cnt.get(key).copied().unwrap_or(0));
++            }
++        }
++        let mut keys: Vec<(Vec<(u8, usize, isize)>, usize)> = common.into_iter().filter(|(_, c)| *c > 0).collect();
++        keys.sort_unstable();
++        attached = keys.iter().map(|(_, c)| c).sum();
++        if rows_per + attached > row_slot {
++            return Err(format!("relayout: {attached} attached rows do not fit the {row_slot}-row slot"));
++        }
++        for (k, p) in per.iter().enumerate() {
++            let mut j = rows_per;
++            for (key, c) in &keys {
++                for &(_, r) in p.iter().filter(|(kk, _)| kk == key).take(*c) {
++                    placed.insert(r, k * row_slot + j);
++                    j += 1;
++                }
++            }
++        }
++        for (key, c) in &keys {
++            templated += key.len() * c * n;
++        }
++    }
++
++    // Second tier: rows L[start + k * period + i] of the rows outside the first tier (original order), kept where
++    // every instance agrees in slot coordinates and every column is column 0 or a first-block column owned by that
++    // instance alone among the tier's rows. `(0, 0, 0)` asks the pass to search the triple itself (see `search_t2`).
++    let mut t2: Option<Tier2> = None;
++    let mut owned2: Vec<HashMap<usize, usize>> = Vec::new();
++    if let Some(req) = tier2 {
++        let rest: Vec<usize> = (0..nrows).filter(|r| !inst_of_row.contains_key(r)).collect();
++        let trial = |start: usize, period: usize, k2: usize| -> Result<T2Trial, String> {
++            t2_trial(&rows, &rest, &placed, &block_of, blocks, w1_fixed, w1_size, nrows, n * row_slot, start, period, k2)
++        };
++        let (start, period, k2) = if req == (0, 0, 0) {
++            let found = search_t2(&rows, &rest, &placed, &trial)?;
++            eprintln!("RELAYOUT2 auto {}:{}:{} templated {}", found.0, found.1, found.2, found.3);
++            (found.0, found.1, found.2)
++        } else {
++            req
++        };
++        let tr = trial(start, period, k2)?;
++        let mut ent2 = 0usize;
++        for k in 0..k2 {
++            for (j, &i) in tr.keep.iter().enumerate() {
++                let r = rest[start + k * period + i];
++                placed.insert(r, tr.row_base + k * tr.rs2 + j);
++                ent2 += rows[r].len();
++            }
++        }
++        t2 = Some(Tier2 {
++            instances: k2,
++            rows_per: tr.keep.len(),
++            row_slot: tr.rs2,
++            col_slot: tr.cs2,
++            row_base: tr.row_base,
++            col_base: tr.col_base,
++            templated: ent2,
++        });
++        owned2 = tr.owned2;
++    }
++
++    let mut row_of = vec![usize::MAX; nrows];
++    let mut used = vec![false; nrows.max(n * row_slot)];
++    for (&r, &(k, i)) in &inst_of_row {
++        let to = k * row_slot + i;
++        if to >= nrows {
++            return Err(format!("relayout: slot row {to} beyond {nrows} rows"));
++        }
++        row_of[r] = to;
++        used[to] = true;
++    }
++    for (&r, &to) in &placed {
++        if to >= nrows || used[to] {
++            return Err(format!("relayout: placed row {to} taken or beyond {nrows} rows"));
++        }
++        row_of[r] = to;
++        used[to] = true;
++    }
++    let mut free = (0..nrows).filter(|&x| !used[x]);
++    for r in 0..nrows {
++        if row_of[r] == usize::MAX {
++            row_of[r] = free.next().ok_or("relayout: rows exhausted")?;
++        }
++    }
++
++    let mut col_of: HashMap<usize, usize> = (0..num_total).map(|c| (c, c)).collect();
++    let mut cused = vec![false; num_real];
++    let mut is_owned = vec![false; num_real];
++    for (k, o) in owned.iter().enumerate() {
++        for (&c, &q) in o {
++            let to = w1_size + k * col_slot + q;
++            if to >= num_real {
++                return Err(format!("relayout: slot column {to} beyond {num_real} real columns"));
++            }
++            col_of.insert(c, to);
++            cused[to] = true;
++            is_owned[c] = true;
++        }
++    }
++    let mut cfree = (w1_size..num_real).filter(|&x| !cused[x]);
++    for c in w1_size..num_real {
++        if !is_owned[c] {
++            col_of.insert(c, cfree.next().ok_or("relayout: columns exhausted")?);
++        }
++    }
++    if let Some(t) = &t2 {
++        for (k, o) in owned2.iter().enumerate() {
++            for (&c, &q) in o {
++                let to = t.col_base + k * t.col_slot + q;
++                col_of.insert(c, to);
++                cused[to] = true;
++                is_owned[c] = true;
++            }
++        }
++        // Fill the remaining first-block columns in order; a builder block takes the first free run that holds it.
++        let mut c = w1_fixed;
++        let mut cursor = w1_fixed;
++        while c < w1_size {
++            if is_owned[c] {
++                c += 1;
++                continue;
++            }
++            let len = block_of.get(&c).map_or(1, |&b| blocks[b].len());
++            if block_of.get(&c).map_or(false, |&b| blocks[b][0] != c) {
++                return Err(format!("relayout: column {c} enters a builder block mid-way"));
++            }
++            let mut at = cursor;
++            while at < w1_size && (at..(at + len).min(w1_size)).any(|x| cused[x]) {
++                at += 1;
++            }
++            if at + len > w1_size {
++                return Err("relayout: first-block columns exhausted".into());
++            }
++            for d in 0..len {
++                col_of.insert(c + d, at + d);
++                cused[at + d] = true;
++            }
++            while cursor < w1_size && cused[cursor] {
++                cursor += 1;
++            }
++            c += len;
++        }
++    }
++    Ok(Relayout {
++        row_of,
++        col_remap: WitnessIndexRemapper {
++            old_to_new: col_of,
++            w1_size,
++            num_real,
++        },
++        instances: n,
++        rows_per,
++        row_slot,
++        col_slot,
++        templated,
++        attached,
++        tier2: t2,
++    })
++}
++
++struct T2Trial {
++    keep:     Vec<usize>,
++    owned2:   Vec<HashMap<usize, usize>>,
++    rs2:      usize,
++    cs2:      usize,
++    row_base: usize,
++    col_base: usize,
++    entries:  usize,
++}
++
++/// One second-tier candidate: instance k's row i is `rest[start + k * period + i]`. Returns the kept row offsets,
++/// the owned columns per instance and the placement, or an error when the tier does not fit.
++#[allow(clippy::too_many_arguments)]
++fn t2_trial(
++    rows: &[Vec<Entry>],
++    rest: &[usize],
++    placed: &HashMap<usize, usize>,
++    block_of: &HashMap<usize, usize>,
++    blocks: &[Vec<usize>],
++    w1_fixed: usize,
++    w1_size: usize,
++    nrows: usize,
++    tier1_rows: usize,
++    start: usize,
++    period: usize,
++    k2: usize,
++) -> Result<T2Trial, String> {
++    if k2 < 2 || period == 0 || start + k2 * period > rest.len() {
++        return Err("relayout: second tier beyond the rows".into());
++    }
++    let cand = |k: usize, i: usize| rest[start + k * period + i];
++    let mut use2: HashMap<usize, HashSet<usize>> = HashMap::new();
++    for k in 0..k2 {
++        for i in 0..period {
++            for &(_, _, c) in &rows[cand(k, i)] {
++                use2.entry(c).or_default().insert(k);
++            }
++        }
++    }
++    let ownable = |c: usize, k: usize| -> bool {
++        let cols: &[usize] = match block_of.get(&c) {
++            Some(&b) => &blocks[b],
++            None => std::slice::from_ref(&c),
++        };
++        cols.iter().all(|x| {
++            *x >= w1_fixed && *x < w1_size && use2.get(x).map_or(true, |ks| ks.len() == 1 && ks.contains(&k))
++        })
++    };
++    let eligible = |k: usize, i: usize| -> bool {
++        let r = cand(k, i);
++        !rows[r].is_empty() && !placed.contains_key(&r) && rows[r].iter().all(|&(_, _, c)| c == 0 || ownable(c, k))
++    };
++    let mut keep: Vec<usize> = (0..period).filter(|&i| (0..k2).all(|k| eligible(k, i))).collect();
++    let mut owned2: Vec<HashMap<usize, usize>>;
++    loop {
++        owned2 = vec![HashMap::new(); k2];
++        for k in 0..k2 {
++            for &i in &keep {
++                for &(_, _, c) in &rows[cand(k, i)] {
++                    if c != 0 && !owned2[k].contains_key(&c) {
++                        let cols: Vec<usize> = match block_of.get(&c) {
++                            Some(&b) => blocks[b].clone(),
++                            None => vec![c],
++                        };
++                        for x in cols {
++                            let q = owned2[k].len();
++                            owned2[k].insert(x, q);
++                        }
++                    }
++                }
++            }
++        }
++        let slot2 = |k: usize, e: &Entry| -> (u8, usize, isize) {
++            let (t, v, c) = *e;
++            match owned2[k].get(&c) {
++                Some(&q) => (t, v, q as isize),
++                None => (t, v, -1 - c as isize),
++            }
++        };
++        let before = keep.len();
++        keep.retain(|&i| {
++            let t0: Vec<_> = rows[cand(0, i)].iter().map(|e| slot2(0, e)).collect();
++            (1..k2).all(|k| rows[cand(k, i)].iter().map(|e| slot2(k, e)).collect::<Vec<_>>() == t0)
++        });
++        if keep.len() == before {
++            break;
++        }
++    }
++    if keep.is_empty() {
++        return Err("relayout: second tier keeps no row".into());
++    }
++    let rs2 = keep.len().next_power_of_two();
++    let cs2 = owned2.iter().map(HashMap::len).max().unwrap_or(1).next_power_of_two();
++    let row_base = tier1_rows.div_ceil(rs2) * rs2;
++    let col_base = w1_fixed.div_ceil(cs2) * cs2;
++    if row_base + k2 * rs2 > nrows || col_base + k2 * cs2 > w1_size {
++        return Err(format!("relayout: second tier does not fit (rows {row_base}+{k2}x{rs2}, cols {col_base}+{k2}x{cs2})"));
++    }
++    let entries = (0..k2).map(|k| keep.iter().map(|&i| rows[cand(k, i)].len()).sum::<usize>()).sum();
++    Ok(T2Trial { keep, owned2, rs2, cs2, row_base, col_base, entries })
++}
++
++/// Searches the second-tier triple: score every row period by the entries of rows whose (matrix, value) signature
++/// equals the row one period later (rows outside the first tier, original order, attached rows excluded); for the
++/// best periods, take each run of matching rows at least one period long as a candidate gadget, and try starts
++/// near the run start and instance counts up to the run length. The trial that templates the most entries wins.
++fn search_t2(
++    rows: &[Vec<Entry>],
++    rest: &[usize],
++    placed: &HashMap<usize, usize>,
++    trial: &dyn Fn(usize, usize, usize) -> Result<T2Trial, String>,
++) -> Result<(usize, usize, usize, usize), String> {
++    const MIN_PERIOD: usize = 16;
++    const RUNS_PER_PERIOD: usize = 4;
++    let top_periods: usize = std::env::var("PK_RELAYOUT_T2_TOP").ok().and_then(|v| v.parse().ok()).unwrap_or(64);
++    let debug = std::env::var("PK_RELAYOUT_T2_DEBUG").is_ok();
++    let mut ids: HashMap<Vec<(u8, usize)>, u32> = HashMap::new();
++    let id: Vec<u32> = rest
++        .iter()
++        .map(|&r| {
++            if rows[r].is_empty() || placed.contains_key(&r) {
++                return u32::MAX;
++            }
++            let sig: Vec<(u8, usize)> = rows[r].iter().map(|&(t, v, _)| (t, v)).collect();
++            let next = ids.len() as u32;
++            *ids.entry(sig).or_insert(next)
++        })
++        .collect();
++    let w: Vec<usize> = rest.iter().map(|&r| rows[r].len()).collect();
++    let len = id.len();
++    let mut scores: Vec<(usize, usize)> = Vec::new();
++    for p in MIN_PERIOD..=len / 2 {
++        let mut sc = 0usize;
++        for i in 0..len - p {
++            if id[i] != u32::MAX && id[i] == id[i + p] {
++                sc += w[i];
++            }
++        }
++        scores.push((sc, p));
++    }
++    scores.sort_unstable_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
++    if debug {
++        for (rank, &(sc, p)) in scores.iter().take(top_periods).enumerate() {
++            eprintln!("T2SEARCH rank {rank} period {p} score {sc}");
++        }
++    }
++    let mut best: Option<(usize, usize, usize, usize)> = None;
++    for &(_, p) in scores.iter().take(top_periods) {
++        let m: Vec<bool> = (0..len - p).map(|i| id[i] != u32::MAX && id[i] == id[i + p]).collect();
++        let gap = p / 4;
++        let mut runs: Vec<(usize, usize)> = Vec::new();
++        let mut i = 0usize;
++        while i < m.len() {
++            if !m[i] {
++                i += 1;
++                continue;
++            }
++            let a = i;
++            let mut last = i;
++            let mut j = i;
++            while j < m.len() && j - last <= gap {
++                if m[j] {
++                    last = j;
++                }
++                j += 1;
++            }
++            let run = last + 1 - a;
++            i = last + 1;
++            if run >= p {
++                runs.push((run, a));
++            }
++        }
++        runs.sort_unstable_by(|x, y| y.0.cmp(&x.0).then(x.1.cmp(&y.1)));
++        for &(run, a) in runs.iter().take(RUNS_PER_PERIOD) {
++            // Instances end by the last matching row plus one period. Start shifts cover a whole period (the run may
++            // begin before the gadget): a coarse pass every p/32 rows, then every row around the best coarse shift.
++            let end = a + run - 1 + p;
++            let mut eval = |s: usize, k2: usize| -> usize {
++                match trial(s, p, k2) {
++                    Ok(t) => {
++                        if best.map_or(true, |b| t.entries > b.3) {
++                            best = Some((s, p, k2, t.entries));
++                        }
++                        t.entries
++                    }
++                    Err(_) => 0,
++                }
++            };
++            let step = (p / 32).max(1);
++            let mut coarse = (0usize, 0usize);
++            for d in (0..p).step_by(step) {
++                let s = a + d;
++                if s + 2 * p > end + 1 {
++                    break;
++                }
++                let k2 = (end + 1 - s) / p;
++                let e = eval(s, k2);
++                if e > coarse.1 {
++                    coarse = (d, e);
++                }
++            }
++            let lo = coarse.0.saturating_sub(step);
++            for d in lo..(coarse.0 + step).min(p) {
++                let s = a + d;
++                if s + 2 * p > end + 1 {
++                    break;
++                }
++                let k2 = (end + 1 - s) / p;
++                eval(s, k2);
++                eval(s, k2 - 1);
++            }
++            if debug {
++                eprintln!("T2SEARCH run {a}+{run} period {p} coarse shift {} entries {}", coarse.0, coarse.1);
++            }
++        }
++    }
++    best.ok_or_else(|| "relayout: no second tier found".into())
++}
++
++fn permute_rows(m: &SparseMatrix, row_of: &[usize]) -> SparseMatrix {
++    let mut from = vec![0usize; row_of.len()];
++    for (old, &new) in row_of.iter().enumerate() {
++        from[new] = old;
++    }
++    let mut out = SparseMatrix::new(0, m.num_cols);
++    out.reserve(m.num_rows, m.num_entries());
++    for &old in &from {
++        out.push_row(m.iter_row(old).map(|(c, v)| (c as u32, v)));
++    }
++    out
++}
++
++/// Applies the row permutation to an R1CS whose columns were already remapped.
++pub fn apply_rows(r1cs: &mut R1CS<crate::FieldElement>, row_of: &[usize]) {
++    r1cs.a = permute_rows(&r1cs.a, row_of);
++    r1cs.b = permute_rows(&r1cs.b, row_of);
++    r1cs.c = permute_rows(&r1cs.c, row_of);
++}
+diff --git a/provekit/backend/bn254/src/witness/witness_builder.rs b/provekit/backend/bn254/src/witness/witness_builder.rs
+index 960d614..5ddede7 100644
+--- a/provekit/backend/bn254/src/witness/witness_builder.rs
++++ b/provekit/backend/bn254/src/witness/witness_builder.rs
+@@ -8 +8 @@ use {
+-                DependencyInfo, LayerScheduler, LayeredWitnessBuilders, SplitError,
++                relayout, DependencyInfo, LayerScheduler, LayeredWitnessBuilders, SplitError,
+@@ -540,0 +541 @@ impl WitnessBuilder {
++        let acir_public_inputs_count = acir_public_inputs_indices_set.len();
+@@ -576,2 +577,46 @@ impl WitnessBuilder {
+-        let remapped_r1cs = remapper.remap_r1cs(r1cs);
+-        let remapped_witness_map = remapper.remap_acir_witness_map(witness_map);
++        let mut remapped_r1cs = remapper.remap_r1cs(r1cs);
++        let mut remapped_witness_map = remapper.remap_acir_witness_map(witness_map);
++        let (mut remapped_w1_builders, mut remapped_w2_builders) =
++            (remapped_w1_builders, remapped_w2_builders);
++
++        // Lab knob: the template relayout (a row and second-block column permutation, see `relayout`).
++        if std::env::var("PK_RELAYOUT").map_or(false, |v| v == "1") {
++            let num_real = remapped_r1cs.num_witnesses();
++            let num_total = num_real + remapped_r1cs.num_virtual;
++            let instances = std::env::var("PK_RELAYOUT_N").ok().and_then(|v| v.parse().ok());
++            // Lab knobs: PK_RELAYOUT_ATTACH=1 joins rows owned by one first-tier instance; PK_RELAYOUT_T2 =
++            // start:period:instances places a second tier found by row period in the first block.
++            let attach = std::env::var("PK_RELAYOUT_ATTACH").map_or(false, |v| v == "1");
++            let tier2 = std::env::var("PK_RELAYOUT_T2").ok().and_then(|v| {
++                if v == "auto" {
++                    return Some((0, 0, 0));
++                }
++                let p: Vec<usize> = v.split(':').filter_map(|x| x.parse().ok()).collect();
++                (p.len() == 3).then(|| (p[0], p[1], p[2]))
++            });
++            let w1_fixed = 1 + acir_public_inputs_count;
++            let blocks: Vec<Vec<usize>> = remapped_w1_builders
++                .iter()
++                .chain(remapped_w2_builders.iter())
++                .map(DependencyInfo::extract_writes)
++                .filter(|w| w.len() > 1 && w.windows(2).all(|p| p[1] == p[0] + 1))
++                .collect();
++            let plan = relayout::plan(&remapped_r1cs, w1_size, w1_fixed, num_real, num_total, instances, attach, tier2, &blocks)
++                .unwrap_or_else(|e| panic!("{e}"));
++            eprintln!(
++                "RELAYOUT instances {} rows_per {} row_slot {} col_slot {} templated {} attached {}",
++                plan.instances, plan.rows_per, plan.row_slot, plan.col_slot, plan.templated, plan.attached
++            );
++            if let Some(t) = &plan.tier2 {
++                eprintln!(
++                    "RELAYOUT2 instances {} rows_per {} row_slot {} col_slot {} row_base {} col_base {} templated {}",
++                    t.instances, t.rows_per, t.row_slot, t.col_slot, t.row_base, t.col_base, t.templated
++                );
++            }
++            let cr = &plan.col_remap;
++            remapped_w1_builders = remapped_w1_builders.iter().map(|b| cr.remap_builder(b)).collect();
++            remapped_w2_builders = remapped_w2_builders.iter().map(|b| cr.remap_builder(b)).collect();
++            remapped_r1cs = cr.remap_r1cs(remapped_r1cs);
++            remapped_witness_map = cr.remap_acir_witness_map(remapped_witness_map);
++            relayout::apply_rows(&mut remapped_r1cs, &plan.row_of);
++        }
+diff --git a/provekit/common/src/joint_claims.rs b/provekit/common/src/joint_claims.rs
+index 33133f3..de32973 100644
+--- a/provekit/common/src/joint_claims.rs
++++ b/provekit/common/src/joint_claims.rs
+@@ -52 +52,2 @@ pub fn compute_joint_matrix_evals<M: Embedding>(
+-/// Build combined matrix forms and optional binding forms.
++/// Build combined matrix forms, a public-input binding, and optional challenge
++/// binding.
+@@ -55,2 +56,2 @@ pub fn compute_joint_matrix_evals<M: Embedding>(
+-/// second block. The R1CS constant at index zero accompanies each public-input
+-/// form.
++/// second block. The public-input form always binds the R1CS constant at index
++/// zero.
+@@ -83,6 +84,4 @@ pub fn build_joint_forms<F: Field + 'static>(
+-    if num_public_inputs > 0 {
+-        ensure!(
+-            num_public_inputs < w1_size,
+-            "Public inputs exceed the first witness block"
+-        );
+-    }
++    ensure!(
++        num_public_inputs < w1_size,
++        "Constant and public inputs exceed the first witness block"
++    );
+@@ -104,7 +103,5 @@ pub fn build_joint_forms<F: Field + 'static>(
+-    if num_public_inputs > 0 {
+-        forms.push(JointLinearForm::left_only(make_public_weight(
+-            binding_challenge,
+-            num_public_inputs,
+-            m,
+-        )));
+-    }
++    forms.push(JointLinearForm::left_only(make_public_weight(
++        binding_challenge,
++        num_public_inputs,
++        m,
++    )));
+@@ -164 +161,2 @@ mod tests {
+-        assert_eq!(values, fields(&[3, 4, 12]));
++        assert_eq!(values, fields(&[3, 4, 12, 1]));
++        assert_eq!(dense(&forms[3]), fields(&[1, 0, 0, 0, 0, 0, 0, 0]));
+@@ -200 +198 @@ mod tests {
+-        assert_eq!(values, fields(&[166, 9, 8]));
++        assert_eq!(values, fields(&[166, 9, 8, 1]));
+@@ -290,2 +288,2 @@ mod tests {
+-    fn joint_claims_support_a_larger_second_stage_and_empty_stage() {
+-        for split in [0, 1, 3, 4] {
++    fn joint_claims_support_a_larger_second_stage_and_empty_second_stage() {
++        for split in [1, 3, 4] {
+@@ -310,0 +309,9 @@ mod tests {
++        assert!(build_joint_forms(
++            2,
++            0,
++            std::array::from_fn(|_| fields(&[1])),
++            F::from(2),
++            0,
++            &[]
++        )
++        .is_err());
+diff --git a/provekit/common/src/whir_r1cs.rs b/provekit/common/src/whir_r1cs.rs
+index 60975a9..7ef79aa 100644
+--- a/provekit/common/src/whir_r1cs.rs
++++ b/provekit/common/src/whir_r1cs.rs
+@@ -71,3 +71,15 @@ impl std::str::FromStr for WitnessCommitmentMode {
+-const ZOOK_RATE_SCHEDULE: RateSchedule = RateSchedule::Adaptive {
+-    knee_weight: KneeWeight::DEFAULT,
+-};
++// Replaces the fixed WHIR parameter constants with getters read at prepare time from PK_RATE, PK_FOLD0, PK_FOLD, PK_POW,
++// PK_SEC, PK_KNEE and PK_SCHED; an unset variable keeps the default coded in its getter.
++fn g4_env_u32(k: &str, d: u32) -> u32 {
++    std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d)
++}
++#[allow(non_snake_case)]
++fn ZOOK_RATE_SCHEDULE() -> RateSchedule {
++    match std::env::var("PK_SCHED").unwrap_or_default().as_str() {
++        "stepping" => RateSchedule::Stepping,
++        s if s.starts_with("capped:") => RateSchedule::Capped { max_log_inv_rate: s[7..].parse().unwrap() },
++        _ => RateSchedule::Adaptive {
++            knee_weight: KneeWeight::new(std::env::var("PK_KNEE").ok().and_then(|v| v.parse().ok()).unwrap_or(0.5)),
++        },
++    }
++}
+@@ -76 +88,2 @@ const ZOOK_RATE_SCHEDULE: RateSchedule = RateSchedule::Adaptive {
+-const WHIR_SECURITY_BITS: u32 = 128;
++#[allow(non_snake_case)]
++fn WHIR_SECURITY_BITS() -> u32 { g4_env_u32("PK_SEC", 128) }
+@@ -79 +92,2 @@ const WHIR_SECURITY_BITS: u32 = 128;
+-const WHIR_POW_BITS: u32 = 10;
++#[allow(non_snake_case)]
++fn WHIR_POW_BITS() -> u32 { g4_env_u32("PK_POW", 10) }
+@@ -82 +96,2 @@ const WHIR_POW_BITS: u32 = 10;
+-const WHIR_STARTING_LOG_INV_RATE: u32 = 2;
++#[allow(non_snake_case)]
++fn WHIR_STARTING_LOG_INV_RATE() -> u32 { g4_env_u32("PK_RATE", 2) }
+@@ -89,2 +104,4 @@ pub const MIN_WHIR_NUM_VARIABLES: usize = 13;
+-const WHIR_INITIAL_FOLDING_FACTOR: usize = 3;
+-const WHIR_FOLDING_FACTOR: usize = 3;
++#[allow(non_snake_case)]
++fn WHIR_INITIAL_FOLDING_FACTOR() -> usize { g4_env_u32("PK_FOLD0", 3) as usize }
++#[allow(non_snake_case)]
++fn WHIR_FOLDING_FACTOR() -> usize { g4_env_u32("PK_FOLD", 3) as usize }
+@@ -94 +111,2 @@ const WHIR_FOLDING_FACTOR: usize = 3;
+-const MIN_BLINDING_NUM_VARIABLES: usize = WHIR_INITIAL_FOLDING_FACTOR + WHIR_FOLDING_FACTOR;
++#[allow(non_snake_case)]
++fn MIN_BLINDING_NUM_VARIABLES() -> usize { WHIR_INITIAL_FOLDING_FACTOR() + WHIR_FOLDING_FACTOR() }
+@@ -107,5 +125,5 @@ pub fn whir_protocol_params(hash_id: EngineId, batch_size: usize) -> ProtocolPar
+-        security_level: 128,
+-        pow_bits: 10,
+-        initial_folding_factor: WHIR_INITIAL_FOLDING_FACTOR,
+-        folding_factor: WHIR_FOLDING_FACTOR,
+-        starting_log_inv_rate: 2,
++        security_level: WHIR_SECURITY_BITS() as usize,
++        pow_bits: WHIR_POW_BITS() as usize,
++        initial_folding_factor: WHIR_INITIAL_FOLDING_FACTOR(),
++        folding_factor: WHIR_FOLDING_FACTOR(),
++        starting_log_inv_rate: WHIR_STARTING_LOG_INV_RATE() as usize,
+@@ -335,2 +353,2 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-            target_security_bits: WHIR_SECURITY_BITS,
+-            pow_budget: PowBudget::per_slot(WHIR_POW_BITS),
++            target_security_bits: WHIR_SECURITY_BITS(),
++            pow_budget: PowBudget::per_slot(WHIR_POW_BITS()),
+@@ -341 +359 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-            starting_log_inv_rate: WHIR_STARTING_LOG_INV_RATE,
++            starting_log_inv_rate: WHIR_STARTING_LOG_INV_RATE(),
+@@ -343,2 +361,2 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-                initial: WHIR_INITIAL_FOLDING_FACTOR,
+-                rest:    WHIR_FOLDING_FACTOR,
++                initial: WHIR_INITIAL_FOLDING_FACTOR(),
++                rest:    WHIR_FOLDING_FACTOR(),
+@@ -346 +364 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-            rate_schedule:         ZOOK_RATE_SCHEDULE,
++            rate_schedule:         ZOOK_RATE_SCHEDULE(),
+@@ -348 +366 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-        ZookConfig::<P::Embedding>::derive(security, tuning).map_err(|e| {
++        let r = ZookConfig::<P::Embedding>::derive(security, tuning).map_err(|e| {
+@@ -350 +368,6 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-        })
++        });
++        if let (Ok(c), Ok(path)) = (&r, std::env::var("PK_DUMP")) {
++            let _ = std::fs::write(format!("{path}.witness.json"), serde_json::to_string_pretty(c).unwrap_or_default());
++            eprintln!("G4 witness zook: nv={nv} rounds={} analytic_bits={:?}", c.num_rounds(), c.analytic_bits());
++        }
++        r
+@@ -360,2 +383,7 @@ impl<P: FieldHash> WhirR1CSScheme<P> {
+-        let nv_blind = next_power_of_two(4 * m_0).max(MIN_BLINDING_NUM_VARIABLES);
+-        GenericWhirConfig::<Identity<Ext<P>>>::new(1 << nv_blind, &whir_protocol_params(hash_id, 1))
++        let nv_blind = next_power_of_two(4 * m_0).max(MIN_BLINDING_NUM_VARIABLES());
++        let c = GenericWhirConfig::<Identity<Ext<P>>>::new(1 << nv_blind, &whir_protocol_params(hash_id, 1));
++        if let Ok(path) = std::env::var("PK_DUMP") {
++            let _ = std::fs::write(format!("{path}.blinding.txt"), format!("{c}"));
++            eprintln!("G4 blinding whir: nv_blind={nv_blind}");
++        }
++        c
+diff --git a/provekit/prover/src/whir_r1cs.rs b/provekit/prover/src/whir_r1cs.rs
+index 5de2422..8fb2d6f 100644
+--- a/provekit/prover/src/whir_r1cs.rs
++++ b/provekit/prover/src/whir_r1cs.rs
+@@ -242 +242,9 @@ where
+-    let (a, b, c) = calculate_witness_bounds(&r1cs, &full_witness);
++    let (a, b, mut c) = calculate_witness_bounds(&r1cs, &full_witness);
++    // Lab knob PK_FORGE_SC=<round>: the sumcheck table C is the true C z (the stock prover uses A z o B z), so with
++    // an unsatisfying witness (PK_FORGE_SPARTAN) the true round polynomials no longer sum to the claim.
++    if std::env::var("PK_FORGE_SC").is_ok() {
++        let true_c = r1cs.c() * full_witness.as_slice();
++        let violated = true_c.iter().zip(c.iter()).filter(|(x, y)| x != y).count();
++        c[..true_c.len()].copy_from_slice(&true_c);
++        eprintln!("FORGE_SC violated rows {violated}");
++    }
+@@ -389,10 +397,8 @@ where
+-        if public_inputs_len > 0 {
+-            let public_eval = compute_public_weight_evaluation(
+-                &embedding,
+-                &mut weights,
+-                &commitment.polynomial,
+-                public_weight,
+-            );
+-            merlin.prover_message(&public_eval);
+-            evals.insert(0, public_eval);
+-        }
++        let public_eval = compute_public_weight_evaluation(
++            &embedding,
++            &mut weights,
++            &commitment.polynomial,
++            public_weight,
++        );
++        merlin.prover_message(&public_eval);
++        evals.insert(0, public_eval);
+@@ -438,8 +444,6 @@ where
+-        if public_inputs_len > 0 {
+-            evaluations.push(compute_public_eval(
+-                &embedding,
+-                x,
+-                public_inputs_len,
+-                &c1.polynomial,
+-            ));
+-        }
++        evaluations.push(compute_public_eval(
++            &embedding,
++            x,
++            public_inputs_len,
++            &c1.polynomial,
++        ));
+@@ -668,8 +672,13 @@ where
+-    let (alpha_0, saved_val) = combined_round_message(
+-        merlin,
+-        hhat,
+-        g_poly,
+-        rho,
+-        half,
+-        saved_val_for_sumcheck_equality_assertion,
+-    );
++    // Lab knob PK_FORGE_SC: 0 = send the true round-0 polynomial (its sum misses the claim: only the round-0 check
++    // fails); 1 = send round 0 interpolated through the claim, then the true polynomials from round 1 on (only the
++    // round-1 check fails). Either way the final value is the true one.
++    let forge_sc = std::env::var("PK_FORGE_SC").ok().and_then(|v| v.parse::<usize>().ok());
++    let true_sum = forge_sc.map(|_| {
++        let mut d = M::Target::zero();
++        for i in 0..a.len() {
++            d += embedding.mixed_mul(eq[i], a[i] * b[i] - c[i]);
++        }
++        saved_val_for_sumcheck_equality_assertion + d
++    });
++    let sent_claim = if forge_sc == Some(0) { true_sum.unwrap() } else { saved_val_for_sumcheck_equality_assertion };
++    let (alpha_0, saved_val) = combined_round_message(merlin, hhat, g_poly, rho, half, sent_claim);
+@@ -676,0 +686,4 @@ where
++    if forge_sc == Some(1) {
++        let coeffs = round_coefficients(hhat, g_poly, rho, half, true_sum.unwrap());
++        saved_val_for_sumcheck_equality_assertion = eval_cubic_poly(coeffs, alpha_0);
++    }
+@@ -729,0 +743,13 @@ where
++/// The combined round coefficients for a given claim, without sending them (lab forgery knob).
++fn round_coefficients<F: Field>(hhat: [F; 3], g_poly: [F; 4], rho: F, half: F, claim: F) -> [F; 4] {
++    let [h0, hem1, hinf] = hhat;
++    let mut co = [F::zero(); 4];
++    co[0] = h0 + rho * g_poly[0];
++    let g_at_minus_one = g_poly[0] - g_poly[1] + g_poly[2] - g_poly[3];
++    let combined_at_em1 = hem1 + rho * g_at_minus_one;
++    co[2] = (claim + combined_at_em1 - co[0] - co[0] - co[0]) * half;
++    co[3] = hinf + rho * g_poly[3];
++    co[1] = claim - co[0] - co[0] - co[3] - co[2];
++    co
++}
++
+@@ -823 +849,2 @@ fn get_public_weights<F: Field + Codec, S: DuplexSpongeInterface<U = u8>>(
+-    merlin.prover_message(&public_inputs_hash);
++    let sent = if whir::transcript::lab_forge("pi_hash") { public_inputs_hash + F::ONE } else { public_inputs_hash };
++    merlin.prover_message(&sent);
+diff --git a/provekit/verifier/src/whir_r1cs.rs b/provekit/verifier/src/whir_r1cs.rs
+index 944f005..5ba6f2b 100644
+--- a/provekit/verifier/src/whir_r1cs.rs
++++ b/provekit/verifier/src/whir_r1cs.rs
+@@ -134,0 +135,10 @@ where
++        if std::env::var("PK_DUMP").is_ok() {
++            let d = &data_from_sumcheck_verifier;
++            eprintln!("DUMP pi_hash {:?}", public_inputs_hash);
++            eprintln!("DUMP r {:?}", d.r);
++            eprintln!("DUMP alpha {:?}", d.alpha);
++            eprintln!("DUMP blinding_eval {:?}", d.blinding_eval);
++            eprintln!("DUMP f_at_alpha {:?}", d.f_at_alpha);
++            eprintln!("DUMP x {:?}", x);
++            eprintln!("DUMP logup {:?}", logup_challenges);
++        }
+@@ -170,7 +180,5 @@ where
+-            if !public_inputs.is_empty() {
+-                let public_eval = arthur
+-                    .prover_message()
+-                    .map_err(|_| anyhow::anyhow!("Failed to read joint public evaluation"))?;
+-                verify_public_input_binding(&embedding, public_eval, x, public_inputs)?;
+-                evaluations.push(public_eval);
+-            }
++            let public_eval = arthur
++                .prover_message()
++                .map_err(|_| anyhow::anyhow!("Failed to read joint public evaluation"))?;
++            verify_public_input_binding(&embedding, public_eval, x, public_inputs)?;
++            evaluations.push(public_eval);
+@@ -196,0 +205,8 @@ where
++            if std::env::var("PK_DUMP").is_ok() {
++                eprintln!("DUMP matrix_evals {:?}", matrix_evals);
++                eprintln!("DUMP evaluations {:?}", evaluations);
++                eprintln!("DUMP final_point {:?}", final_claim.evaluation_point);
++                eprintln!("DUMP final_rlc {:?}", final_claim.rlc_coefficients);
++                eprintln!("DUMP final_scale {:?}", final_claim.initial_claim_scale);
++                eprintln!("DUMP final_contrib {:?}", final_claim.linear_forms_contribution);
++            }
+@@ -213,10 +229,6 @@ where
+-            let evaluations = if !public_inputs.is_empty() {
+-                let public_eval: Ext<P> = arthur
+-                    .prover_message()
+-                    .map_err(|_| anyhow::anyhow!("Failed to read public eval"))?;
+-                verify_public_input_binding(&embedding, public_eval, x, public_inputs)?;
+-                weights.insert(0, make_public_weight(x, public_inputs.len(), self.m));
+-                vec![public_eval, evals[0], evals[1], evals[2]]
+-            } else {
+-                evals.to_vec()
+-            };
++            let public_eval: Ext<P> = arthur
++                .prover_message()
++                .map_err(|_| anyhow::anyhow!("Failed to read public eval"))?;
++            verify_public_input_binding(&embedding, public_eval, x, public_inputs)?;
++            weights.insert(0, make_public_weight(x, public_inputs.len(), self.m));
++            let evaluations = vec![public_eval, evals[0], evals[1], evals[2]];
+diff --git a/tooling/cli/src/cmd/evm_export.rs b/tooling/cli/src/cmd/evm_export.rs
+new file mode 100644
+index 0000000..7583ff2
+--- /dev/null
++++ b/tooling/cli/src/cmd/evm_export.rs
+@@ -0,0 +1,91 @@
++//! Lab export for the EVM verifier work: the R1CS matrices, the scheme layout, the WHIR configuration and the raw
++//! proof sections, written as plain text so scripts and Solidity generators can consume them.
++use {
++    super::Command,
++    anyhow::{Context, Result},
++    argh::FromArgs,
++    ark_ff::{BigInteger, PrimeField},
++    provekit_backend_bn254::{Bn254Field, ProvekitProof, Verifier},
++    provekit_common::{file::read, sparse_matrix::SparseMatrix},
++    std::{fmt::Write as _, path::PathBuf},
++};
++
++/// Export matrices, layout and proof sections for EVM verifier work.
++#[derive(FromArgs, PartialEq, Eq, Debug)]
++#[argh(subcommand, name = "evm-export")]
++pub struct Args {
++    /// path to the PKV key
++    #[argh(option, short = 'v')]
++    verifier: PathBuf,
++    /// path to a proof (optional)
++    #[argh(option)]
++    proof: Option<PathBuf>,
++    /// output directory
++    #[argh(option, short = 'o')]
++    out: PathBuf,
++}
++
++fn hex(b: &[u8]) -> String {
++    b.iter().fold(String::with_capacity(b.len() * 2), |mut s, x| {
++        let _ = write!(s, "{x:02x}");
++        s
++    })
++}
++
++fn dump(m: &SparseMatrix) -> String {
++    let mut s = String::new();
++    for ((r, c), v) in m.iter() {
++        let _ = writeln!(s, "{r} {c} {}", v.index());
++    }
++    s
++}
++
++impl Command for Args {
++    fn run(&self) -> Result<()> {
++        std::fs::create_dir_all(&self.out)?;
++        let v: Verifier = read(&self.verifier).context("reading pkv")?;
++        let r = &v.r1cs;
++        let w = v.whir_for_witness.as_ref().context("no whir scheme")?;
++        let mut meta = String::new();
++        writeln!(meta, "num_constraints {}", r.num_constraints())?;
++        writeln!(meta, "num_witnesses {}", r.num_witnesses())?;
++        writeln!(meta, "num_public_inputs {}", r.num_public_inputs)?;
++        writeln!(meta, "entries_a {}", r.a.num_entries())?;
++        writeln!(meta, "entries_b {}", r.b.num_entries())?;
++        writeln!(meta, "entries_c {}", r.c.num_entries())?;
++        writeln!(meta, "distinct_values {}", r.interner.values_raw().len())?;
++        writeln!(meta, "m {}", w.m)?;
++        writeln!(meta, "m_0 {}", w.m_0)?;
++        writeln!(meta, "w1_size {}", w.w1_size)?;
++        writeln!(meta, "num_challenges {}", w.num_challenges)?;
++        writeln!(meta, "challenge_offsets {:?}", w.challenge_offsets)?;
++        writeln!(meta, "r1cs_hash {}", format!("{:?}", w.r1cs_hash))?;
++        writeln!(meta, "hash_config {:?}", w.hash_config)?;
++        std::fs::write(self.out.join("meta.txt"), meta)?;
++        std::fs::write(self.out.join("whir_witness.txt"), format!("{:#?}", w.whir_witness))?;
++        std::fs::write(self.out.join("whir_blinding.txt"), format!("{:#?}", w.whir_blinding))?;
++        std::fs::write(self.out.join("scheme.json"), serde_json::to_string_pretty(w)?)?;
++        provekit_backend_bn254::register();
++        let pair = w.whir_witness.pair_config_export().map_err(|_| anyhow::anyhow!("pair configuration refused"))?;
++        std::fs::write(self.out.join("pair.json"), serde_json::to_string_pretty(&pair)?)?;
++        let mut vals = String::new();
++        for x in r.interner.values_raw() {
++            writeln!(vals, "{}", x.into_bigint())?;
++        }
++        std::fs::write(self.out.join("values.txt"), vals)?;
++        std::fs::write(self.out.join("a.txt"), dump(&r.a))?;
++        std::fs::write(self.out.join("b.txt"), dump(&r.b))?;
++        std::fs::write(self.out.join("c.txt"), dump(&r.c))?;
++        if let Some(p) = &self.proof {
++            let proof: ProvekitProof<Bn254Field> = read(p).context("reading proof")?;
++            std::fs::write(self.out.join("narg.hex"), hex(&proof.whir_r1cs_proof.narg_string))?;
++            std::fs::write(self.out.join("hints.hex"), hex(&proof.whir_r1cs_proof.hints))?;
++            let mut pis = String::new();
++            for x in &proof.public_inputs.0 {
++                writeln!(pis, "0x{}", hex(&x.into_bigint().to_bytes_be()))?;
++            }
++            std::fs::write(self.out.join("public_inputs.txt"), pis)?;
++        }
++        Ok(())
++    }
++}
+diff --git a/tooling/cli/src/cmd/mod.rs b/tooling/cli/src/cmd/mod.rs
+index ccd2b63..f17d536 100644
+--- a/tooling/cli/src/cmd/mod.rs
++++ b/tooling/cli/src/cmd/mod.rs
+@@ -2,0 +3 @@ mod circuit_stats;
++mod evm_export;
+@@ -52,0 +54 @@ enum Commands {
++    EvmExport(evm_export::Args),
+@@ -72,0 +75 @@ impl Command for Commands {
++            Self::EvmExport(args) => args.run(),
+diff --git a/tooling/cli/src/cmd/prove.rs b/tooling/cli/src/cmd/prove.rs
+index af9f5fa..75c3d49 100644
+--- a/tooling/cli/src/cmd/prove.rs
++++ b/tooling/cli/src/cmd/prove.rs
+@@ -76,0 +77,7 @@ impl Command for Args {
++        eprintln!(
++            "raw proof bytes: narg_string={} hints={} total={} public_inputs={}",
++            proof.whir_r1cs_proof.narg_string.len(),
++            proof.whir_r1cs_proof.hints.len(),
++            proof.whir_r1cs_proof.narg_string.len() + proof.whir_r1cs_proof.hints.len(),
++            proof.public_inputs.len()
++        );
+diff --git a/tooling/provekit-fixtures/tests/public_input_binding.rs b/tooling/provekit-fixtures/tests/public_input_binding.rs
+new file mode 100644
+index 0000000..2bd87ff
+--- /dev/null
++++ b/tooling/provekit-fixtures/tests/public_input_binding.rs
+@@ -0,0 +1,118 @@
++use {
++    ark_ff::{AdditiveGroup, Field},
++    provekit_backend_bn254::{Bn254Field, FieldElement as F},
++    provekit_common::{
++        FieldHash, HashConfig, PublicInputs, PublicInputsHash, WhirR1CSProof, WhirR1CSScheme,
++        WitnessCommitmentMode, R1CS,
++    },
++    provekit_prover::WhirR1CSProver,
++    provekit_verifier::WhirR1CSVerifier,
++    whir::transcript::{ProverState, VerifierMessage},
++};
++
++const CASES: [(bool, WitnessCommitmentMode); 4] = [
++    (false, WitnessCommitmentMode::Standard),
++    (true, WitnessCommitmentMode::Standard),
++    (false, WitnessCommitmentMode::ZeroKnowledge),
++    (true, WitnessCommitmentMode::ZeroKnowledge),
++];
++
++fn prove(
++    pair: bool,
++    mode: WitnessCommitmentMode,
++    num_public_inputs: usize,
++    constant: F,
++    public: &PublicInputs<F>,
++) -> (R1CS<F>, WhirR1CSScheme<Bn254Field>, WhirR1CSProof) {
++    Bn254Field::register();
++    let mut witness = vec![constant, F::from(3), F::from(7)];
++    let mut r1cs = R1CS::new();
++    r1cs.add_witnesses(witness.len() + usize::from(pair));
++    r1cs.num_public_inputs = num_public_inputs;
++    // Both zero and one satisfy these matrices. The public claim must bind
++    // witness[0] to one.
++    for _ in 0..2 {
++        r1cs.add_constraint(&[(F::ONE, 0)], &[(F::ONE, 0)], &[(F::ONE, 0)]);
++    }
++    let scheme = WhirR1CSScheme::<Bn254Field>::new_for_r1cs(
++        &r1cs,
++        witness.len(),
++        usize::from(pair),
++        if pair { vec![0] } else { vec![] },
++        num_public_inputs > 0,
++        HashConfig::Sha256,
++        mode,
++    )
++    .unwrap();
++    let instance = public.hash_bytes::<Bn254Field>(HashConfig::Sha256);
++    let ds = scheme.create_domain_separator().instance(&instance);
++    let mut prover = ProverState::new(&ds, Bn254Field::transcript_sponge(HashConfig::Sha256));
++    let mut commitments = vec![scheme
++        .commit(
++            &mut prover,
++            r1cs.num_witnesses(),
++            r1cs.num_constraints(),
++            witness.clone(),
++            true,
++        )
++        .unwrap()];
++    if pair {
++        let challenge: F = prover.verifier_message();
++        witness.push(challenge);
++        commitments.push(
++            scheme
++                .commit(
++                    &mut prover,
++                    r1cs.num_witnesses(),
++                    r1cs.num_constraints(),
++                    vec![challenge],
++                    false,
++                )
++                .unwrap(),
++        );
++    }
++    let proof = scheme
++        .prove_noir(prover, r1cs.clone(), commitments, witness, public)
++        .expect("proving must succeed so each rejection tests the verifier");
++    (r1cs, scheme, proof)
++}
++
++#[test]
++fn constant_one_is_bound_without_public_inputs() {
++    let public = PublicInputs::new();
++    for (pair, mode) in CASES {
++        let (r1cs, scheme, proof) = prove(pair, mode, 0, F::ZERO, &public);
++        assert!(
++            scheme.verify(&proof, &public, &r1cs).is_err(),
++            "invalid constant must fail: pair={pair}, mode={mode:?}"
++        );
++    }
++}
++
++#[test]
++fn public_input_count_must_match_r1cs() {
++    // Use matching inputs for proving and verification to avoid a transcript hash
++    // mismatch.
++    for inputs in [vec![], vec![F::from(3), F::from(7)]] {
++        let public = PublicInputs::from_vec(inputs);
++        for (pair, mode) in CASES {
++            let (r1cs, scheme, proof) = prove(pair, mode, 1, F::ONE, &public);
++            assert!(
++                scheme.verify(&proof, &public, &r1cs).is_err(),
++                "wrong public input count must fail: pair={pair}, mode={mode:?}, count={}",
++                public.len()
++            );
++        }
++    }
++}
++
++#[test]
++fn valid_constant_and_public_inputs_verify() {
++    for inputs in [vec![], vec![F::from(3)]] {
++        let public = PublicInputs::from_vec(inputs);
++        for (pair, mode) in CASES {
++            let (r1cs, scheme, proof) = prove(pair, mode, public.len(), F::ONE, &public);
++            scheme.verify(&proof, &public, &r1cs).unwrap();
++        }
++    }
++}

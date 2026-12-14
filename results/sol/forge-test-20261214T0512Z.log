@@ -1,0 +1,34 @@
+Compiling 25 files with Solc 0.8.28
+Solc 0.8.28 finished in 678.85ms
+Compiler run successful with warnings:
+Warning (2319): This declaration shadows a builtin symbol.
+  --> src/WotsPoseidon2.sol:31:51:
+   |
+31 |     function publicKey(uint256 seed, uint256 key, uint256 msg, uint256[] calldata sig) internal pure returns (uint256) {
+   |                                                   ^^^^^^^^^^^
+
+
+Ran 6 tests for test/Gas.t.sol:GasTest
+[PASS] test_wotsKeccak_matches_reference() (gas: 3326715)
+Logs:
+  GAS wots_keccak 98243
+
+[PASS] test_wotsKeccak_rejects_flipped_digest() (gas: 3323652)
+[PASS] test_wotsPoseidon2_matches_reference() (gas: 21353113)
+Logs:
+  GAS wots_poseidon2 18112526
+
+[PASS] test_wotsPoseidon2_rejects_flipped_msg() (gas: 21349947)
+[PASS] test_xmssKeccak_matches_reference() (gas: 4847206)
+Logs:
+  GAS xmss_keccak_h10 101304
+  GAS xmss_keccak_h20 104304
+
+[PASS] test_xmssPoseidon2_matches_reference() (gas: 41887625)
+Logs:
+  GAS xmss_poseidon2_h10 18442731
+  GAS xmss_poseidon2_h20 18772877
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 130.54ms (263.15ms CPU time)
+
+Ran 1 test suite in 131.50ms (130.54ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

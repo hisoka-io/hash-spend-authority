@@ -1,0 +1,14 @@
+Second run of scripts/prove.sh (uh and pk, 3 reps each) from a fresh clone at 4306354 on the same shared machine,
+other jobs running; summary rows as printed by prove.sh. Per-proof logs were not kept.
+nargo version = 1.0.0
+noirc version = 1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c
+bb 5.3.0
+provekit-cli sha256 16fce2bb3d73e71b4408dd929cef100e4b6e83c4621f65863c5fff093370e116
+PK_DEDUP=1
+PK_DIGEST_BYTES=25
+PK_ELIDE=1
+PK_FOLD0=4
+PK_FOLD=4
+PK_POW=28
+PK_RATE=8
+PK_SEC=100

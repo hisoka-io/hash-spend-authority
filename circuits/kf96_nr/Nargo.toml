@@ -1,0 +1,7 @@
+[package]
+name = "kf96_nr"
+type = "bin"
+authors = ["hash-spend-authority"]
+
+[dependencies]
+hsa = { path = "../hsa" }

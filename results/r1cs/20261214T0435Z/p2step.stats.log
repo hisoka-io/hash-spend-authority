@@ -1,0 +1,76 @@
+╮ provekit_cli::cmd::circuit_stats::run start: 39.1 kB current, 21.0 allocations
+
+╔═══════════════════════════════════════════════════════════════╗
+║                   ACIR Circuit Analysis                       ║
+╚═══════════════════════════════════════════════════════════════╝
+Circuit: <repo>/circuits/target/p2step.json
+
+┌─ Circuit I/O Summary
+│  Private inputs:  3
+│  Public inputs:   0
+│  Return values:   1
+└─────────────────────────────────────────────
+
+┌─ AssertZero Constraints
+│  Opcodes:             2
+│  Multiplication terms: 0
+└─────────────────────────────────────────────
+
+┌─ Black Box Functions
+│  Poseidon2Permutation:           1
+└─────────────────────────────────────────────
+
+╔═══════════════════════════════════════════════════════════════╗
+║                R1CS Complexity Breakdown                      ║
+╚═══════════════════════════════════════════════════════════════╝
+Base witnesses:                            10 witnesses  (ACIR + constant)
+AssertZero (2 opcodes):                    2 constraints        9 witnesses
+Poseidon2 Permutation (1 calls):         268 constraints      352 witnesses
+
+══════════════════════════════════════════════════════════════════════
+TRACKED CONSTRAINTS:      270  (sum of breakdown)
+TRACKED WITNESSES:        361  (sum of breakdown, excludes base)
+══════════════════════════════════════════════════════════════════════
+TOTAL CONSTRAINTS:        270  (2^8.08)
+TOTAL WITNESSES:          362  (2^8.50)
+══════════════════════════════════════════════════════════════════════
+
+R1CS Matrix Sparsity: A = 2396 entries, B = 4500 entries, C = 272 entries
+
+│ 1.59 ms INFO Gaussian elimination: found 6 linear constraints out of 270
+│ 1.65 ms INFO Gaussian elimination: 6 substitutions found
+│ 1.67 ms INFO Gaussian elimination: phase 2b (backward chains) complete
+│ 4.02 ms INFO Gaussian elimination: phase 3 (rebuild rows in parallel) complete
+│ 4.10 ms INFO Gaussian elimination: phase 4 (intern + assemble matrices) complete
+│ 4.55 ms INFO Column removal: 362 -> 268 real + 89 virtual witnesses (357 total for solving), 5 builders pruned
+│ 4.60 ms INFO Gaussian elimination: phase 5 (remove dead columns) complete
+│ 4.60 ms INFO Gaussian elimination: 270 -> 264 constraints (2.2% reduction), 6 substitutions
+│ 4.60 ms INFO Column removal: 362 -> 268 witnesses (26.0% reduction), 5 builders pruned
+
+╔═══════════════════════════════════════════════════════════════╗
+║           Gaussian Elimination Optimization                   ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─ Before Optimization
+│  Constraints:       270  (2^8.08)
+│  Witnesses:         362  (2^8.50)
+│  A entries:        2396
+│  B entries:        4500
+│  C entries:         272
+└─────────────────────────────────────────────
+
+┌─ After Optimization
+│  Constraints:       264  (2^8.04)
+│  Witnesses:         268  (2^8.07)  committed to WHIR
+│  Virtual:            89           solving only, not committed
+│  A entries:        2376
+│  B entries:        4488
+│  C entries:         267
+└─────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+CONSTRAINT REDUCTION:    2.22%  (270 -> 264)
+WITNESS REDUCTION:      25.97%  (362 -> 268 committed + 89 virtual)
+══════════════════════════════════════════════════════════════════════
+
+╯ 4.64 ms duration, 1.07 MB peak memory, 1.04 MB local, 159 kB current, 7.02k allocations

@@ -1,0 +1,5 @@
+circuit	acir_opcodes	circuit_size
+chains1_k	3643	266786
+chains4_k	13015	1054407
+wots_k	209305	17910152
+xmss_k_h10	210293	18084422

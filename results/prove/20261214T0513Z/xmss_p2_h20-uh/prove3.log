@@ -1,0 +1,30 @@
+Scheme is: ultra_honk, num threads: 16 (mem: 5.21 MiB)
+CircuitProve: Proving key computed in 451 ms (mem: 124.90 MiB)
+WARNING: computing verification key while proving. Pass in a precomputed vk for better performance. (mem: 124.90 MiB)
+Public inputs saved to "<repo>/results/prove/20261214T0513Z/xmss_p2_h20-uh/p3/public_inputs" (mem: 151.04 MiB)
+Proof saved to "<repo>/results/prove/20261214T0513Z/xmss_p2_h20-uh/p3/proof" (mem: 151.04 MiB)
+VK saved to "<repo>/results/prove/20261214T0513Z/xmss_p2_h20-uh/p3/vk" (mem: 151.04 MiB)
+VK Hash saved to "<repo>/results/prove/20261214T0513Z/xmss_p2_h20-uh/p3/vk_hash" (mem: 151.04 MiB)
+	Command being timed: "~/.bb-versions/5.3.0/bb prove -b target/xmss_p2_h20.json -w target/xmss_p2_h20.gz -t evm --write_vk -o <repo>/results/prove/20261214T0513Z/xmss_p2_h20-uh/p3"
+	User time (seconds): 5.27
+	System time (seconds): 0.33
+	Percent of CPU this job got: 204%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.73
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 154668
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 42853
+	Voluntary context switches: 16562
+	Involuntary context switches: 2634
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 48
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

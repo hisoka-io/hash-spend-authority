@@ -1,0 +1,15 @@
+# Compiler settings follow Howl's evm-contracts at b17ae056 (solc 0.8.28, cancun, optimizer 100 runs, no via-IR).
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+cache_path = "cache"
+libs = ["lib"]
+solc = "0.8.28"
+optimizer = true
+optimizer_runs = 100
+evm_version = "cancun"
+fs_permissions = [{ access = "read", path = "./fixtures" }]
+
+[lint]
+lint_on_build = false

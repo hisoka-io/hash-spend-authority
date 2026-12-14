@@ -1,0 +1,10 @@
+PLANT noir-chain-select: caught (red rc 1, restored sha256 75dee457592c, green)
+PLANT noir-k-chain-select: caught (red rc 1, restored sha256 75dee457592c, green)
+PLANT noir-checksum: caught (red rc 1, restored sha256 75dee457592c, green)
+PLANT noir-xmss-level: caught (red rc 1, restored sha256 75dee457592c, green)
+PLANT ref-pk-adrs: caught (red rc 1, restored sha256 998f83231cb4, green)
+PLANT sol-p2-tag: caught (red rc 1, restored sha256 c351b1a454a1, green)
+PLANT sol-howl-pkadrs: caught (red rc 1, restored sha256 7e2b67b189f5, green)
+PLANT sol-xmss-order: caught (red rc 1, restored sha256 8f05304d7f7a, green)
+PLANT noir-key-range: caught (red rc 1, restored sha256 2005db8d9a7b, green)
+plants caught: 9 of 9

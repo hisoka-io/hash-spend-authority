@@ -1,0 +1,62 @@
+hash-spend-authority
+Copyright 2026 The hash-spend-authority authors. Licensed under MIT OR Apache-2.0 (see LICENSE), except for the files
+listed below, which keep their upstream licence.
+
+- sol/src/WotsKeccak.sol is a byte-identical copy (sha256 7e2b67b189f53f0cd3c7a47b5fbb495b3ef811cf02acc1799528988d39c7963a)
+  of packages/evm-contracts/contracts/test/hash-exit/WotsKeccak.sol from Howl (hisoka-io/darkpool,
+  https://github.com/hisoka-io/darkpool, commit b17ae056530b723506a46d52517793712488f491), licensed under the Apache
+  License, Version 2.0 (LICENSE-APACHE). ref/hsa.py and circuits/hsa/src/lib.nr re-implement the same construction
+  (and the chain-secret rule of that commit's packages/wallets/src/keys/wots.ts) from it, and circuits/hsa/src/lib.nr
+  reproduces the Poseidon2 sponge of that commit's packages/circuits/shared/src/sponge.nr and two of its domain tags.
+- sol/src/LibPoseidon2Yul.sol is the Poseidon2 permutation of zemse/poseidon2-evm
+  (https://github.com/zemse/poseidon2-evm), MIT License, Copyright (c) 2024 Soham Zemse (the MIT terms are at the end
+  of this file), taken from Howl's vendored copy (packages/evm-contracts/contracts/Poseidon/LibPoseidon2Yul.sol at the
+  commit above) and reformatted.
+- ref/poseidon2.py: the Poseidon2 permutation for BN254 (t = 4), ported from the Noir crate bn254_blackbox_solver
+  1.0.0 (noir-lang/noir, src/poseidon2.rs and src/poseidon2_constants.rs), MIT OR Apache-2.0,
+  Copyright (c) 2021-2026 Aztec Foundation (noir-lang/noir LICENSE-MIT), crate authors The Noir Team. The round
+  constants and internal matrix diagonal are copied verbatim; ref/test_poseidon2.py carries four of that crate's test
+  vectors.
+- ref/keccak.py is written from the Keccak reference (keccak.team, Bertoni, Daemen, Peeters, Van Assche).
+- patches/provekit-5ecf4c7.diff and patches/whir-d2b1652.diff change ProveKit and whir (pinned in
+  scripts/fetch-prover.sh; fetched and patched there, not vendored). They are derivative works of those projects and
+  are offered under the same terms as the upstream files they change. ProveKit: MIT License, Copyright (c) 2026 World
+  Foundation. whir: MIT OR Apache-2.0, its LICENSE-MIT reads "Copyright (c) 2024 Gal Arnon, Alessandro Chiesa,
+  Giacomo Fenzi, Eylon Yogev". The patches are shipped here with their sha256 in patches/SHA256SUMS.
+  Besides the profile switches, they carry lab and debug switches read from environment variables (REPRODUCE.md
+  section 3 lists them); scripts/prove.sh does not set those.
+
+Fetched at build time, not vendored:
+- noir-lang/keccak256 v0.1.3 (Apache-2.0), commit f64ab3af714aa1a1e2699243037e0f11fe5bf706.
+- ProveKit noir-examples/csp-benchmarks/keccak_lib (World Foundation, MIT), commit
+  5ecf4c7987b35b33e9abd0f807b8e31804bbbc8f; the whole ProveKit tree at that commit for scripts/fetch-prover.sh.
+- whir (worldfnd/whir, MIT OR Apache-2.0), commit d2b16529d0a4fad4f53d088281e9062898d35f5b.
+- forge-std v1.9.7 (MIT OR Apache-2.0), commit 77041d2ce690e692d6e03cc812b57d1ddaa4d505.
+
+Run as tools: nargo 1.0.0 (MIT OR Apache-2.0), Barretenberg bb 5.3.0 (Apache-2.0), Foundry forge 1.3.2 (MIT OR
+Apache-2.0), solc 0.8.28 (GPL-3.0, run as an external compiler) and the Python standard library (PSF-2.0).
+
+MIT License terms for the MIT-licensed works above (shown with the zemse/poseidon2-evm copyright line; the ProveKit,
+whir and Noir copyright lines are given in their entries):
+
+MIT License
+
+Copyright (c) 2024 Soham Zemse
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

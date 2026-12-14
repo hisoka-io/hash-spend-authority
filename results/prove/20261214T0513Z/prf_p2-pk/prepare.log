@@ -1,0 +1,56 @@
+╮ provekit_cli::cmd::prepare::run start: 39.2 kB current, 36.0 allocations
+│  208 ms INFO Number of opcodes before: 11
+│  208 ms INFO Number of opcodes 11
+│  208 ms INFO Number of opcodes after: 11
+│  208 ms INFO Opcode count stabilized: true
+├─╮ provekit_r1cs_compiler::noir_proof_scheme::from_program start: 14.9 MB current, 1.97M allocations
+│ │  116 μs INFO Program noir version: 1.0.0-beta.26+40d6574f851d926f93e0c3a271bac3e6e82ac905
+│ │  121 μs INFO Program entry point: fn main(value: Field, token: Field, psi: Field, leaf_index: Field, intent: pub Field, sk: Field);
+│ │  128 μs INFO ACIR: 11 opcodes.
+│ │ 4.54 ms INFO R1CS 1079 constraints, 1438 witnesses, A 9580 entries, B 17992 entries, C 1086 entries
+│ │ 4.60 ms INFO Gaussian elimination: found 23 linear constraints out of 1079
+│ │ 4.73 ms INFO Gaussian elimination: 21 substitutions found
+│ │ 4.76 ms INFO Gaussian elimination: phase 2b (backward chains) complete
+│ │ 5.78 ms INFO Gaussian elimination: phase 3 (rebuild rows in parallel) complete
+│ │ 5.87 ms INFO Gaussian elimination: phase 4 (intern + assemble matrices) complete
+│ │ 7.08 ms INFO Column removal: 1438 -> 1068 real + 354 virtual witnesses (1422 total for solving), 16 builders pruned
+│ │ 7.17 ms INFO Gaussian elimination: phase 5 (remove dead columns) complete
+│ │ 7.19 ms INFO Gaussian elimination: 1079 -> 1058 constraints (1.9% reduction), 21 substitutions
+│ │ 7.20 ms INFO Column removal: 1438 -> 1068 witnesses (25.7% reduction), 16 builders pruned
+│ │ 7.20 ms INFO After GE optimization: 1058 constraints, 1068 witnesses (21 eliminated, 1.9% constraint reduction)
+│ │ 9.85 ms INFO Witness split: w1 = 1068, w2 = 0 (real, committed) + 354 virtual (solving only)
+├─╯ 10.5 ms duration, 19.3 MB peak memory, 4.33 MB local, 16.4 MB current, 39.9k allocations
+├─╮ provekit_common::file::io::write path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkp" start: 17.5 MB current, 2.01M allocations
+│ ├─╮ provekit_common::file::io::bin::write_bin path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkp" format=[80, 114, 118, 75, 105, 116, 80, 114] version=(4, 0) compression=Xz hash_config=Some(Keccak) start: 17.5 MB current, 2.01M allocations
+│ │ │ 93.9 ms INFO Wrote 47.6 kB to "<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkp" path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkp" size=47593
+│ ├─╯ 94.0 ms duration, 18.2 MB peak memory, 749 kB local, 17.5 MB current, 9.01k allocations
+├─╯ write: 94.0 ms duration, 18.2 MB peak memory, 749 kB local, 17.5 MB current, 9.02k allocations
+├─╮ provekit_common::file::io::write path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkv" start: 15.6 MB current, 2.01M allocations
+│ ├─╮ provekit_common::file::io::bin::write_bin path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkv" format=[80, 114, 118, 75, 105, 116, 86, 114] version=(4, 0) compression=Zstd hash_config=Some(Keccak) start: 15.6 MB current, 2.01M allocations
+│ │ │ 1.74 ms INFO Wrote 30.9 kB to "<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkv" path="<repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkv" size=30925
+│ ├─╯ 1.77 ms duration, 15.9 MB peak memory, 291 kB local, 15.6 MB current, 131 allocations
+├─╯ write: 1.82 ms duration, 15.9 MB peak memory, 292 kB local, 15.6 MB current, 141 allocations
+╯ run: 332 ms duration, 61.7 MB peak memory, 61.6 MB local, 168 kB current, 2.01M allocations
+	Command being timed: "provekit-cli prepare . --hash keccak --witness-mode zk -p <repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkp -v <repo>/results/prove/20261214T0513Z/prf_p2-pk/prf_p2.pkv"
+	User time (seconds): 0.29
+	System time (seconds): 0.06
+	Percent of CPU this job got: 104%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 79616
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 25195
+	Voluntary context switches: 286
+	Involuntary context switches: 2308
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 224
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

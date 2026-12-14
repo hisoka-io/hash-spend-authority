@@ -1,0 +1,8 @@
+[package]
+name = "hsa"
+type = "lib"
+authors = ["hash-spend-authority"]
+
+[dependencies]
+keccak256 = { path = "../../_ext/keccak256" }
+csp_keccak_lib = { path = "../../_ext/provekit/noir-examples/csp-benchmarks/keccak_lib" }

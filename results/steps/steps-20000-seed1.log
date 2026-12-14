@@ -1,0 +1,8 @@
+exact: min 45 max 990 mean 505.9226
+exact: quantile 0.0001 = 375
+exact: quantile 0.01 = 420
+exact: quantile 0.5 = 510
+exact: quantile 0.99 = 600
+exact: quantile 0.9999 = 645
+sample: n 20000 seed 1 min 375 max 645 mean 505.8360
+check: all-zero digest 990 steps, all-0xff digest 45 steps
